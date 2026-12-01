@@ -82,17 +82,17 @@ footer{max-width:1200px;margin:20px auto;padding:0 16px 28px;color:var(--muted);
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const MUTARE=[-18.9707,32.6709], RADIUS=13000;
+const MUTARE=[-18.9707,32.6709], RADIUS=25000;
 const map=L.map('map').setView(MUTARE,13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 const markerLayer=L.layerGroup().addTo(map);
 let allPlaces=[],activeCategory='all',selectedId=null,userMarker=null;
 const $=id=>document.getElementById(id);
-const categoryNames={restaurant:'Restaurant',fast_food:'Takeaway / Fast food',cafe:'Café',bakery:'Bakery',butcher:'Butchery',supermarket:'Supermarket',food_court:'Food court',convenience:'Food shop',deli:'Deli',ice_cream:'Ice cream'};
-const categoryIcons={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',bakery:'🥐',butcher:'🥩',supermarket:'🛒',food_court:'🍴',convenience:'🏪',deli:'🥪',ice_cream:'🍦'};
+const categoryNames={restaurant:'Restaurant',fast_food:'Takeaway / Fast food',cafe:'Café',bakery:'Bakery',butcher:'Butchery',supermarket:'Supermarket',food_court:'Food court',convenience:'Food shop',deli:'Deli',ice_cream:'Ice cream',bar:'Bar / food venue',pub:'Pub / food venue',biergarten:'Outdoor food venue',food_stall:'Food stall',confectionery:'Confectionery',greengrocer:'Fruit & vegetable shop',seafood:'Seafood shop',cheese:'Cheese shop',beverages:'Beverage shop',farm:'Farm shop',frozen_food:'Frozen food shop',health_food:'Health food shop'};
+const categoryIcons={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',bakery:'🥐',butcher:'🥩',supermarket:'🛒',food_court:'🍴',convenience:'🏪',deli:'🥪',ice_cream:'🍦',bar:'🍹',pub:'🍻',biergarten:'🌳',food_stall:'🥡',confectionery:'🍬',greengrocer:'🥬',seafood:'🐟',cheese:'🧀',beverages:'🥤',farm:'🌾',frozen_food:'🧊',health_food:'🥗'};
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function getTag(p,...keys){for(const k of keys){if(p.tags&&p.tags[k])return p.tags[k]}return ''}
-function getCategory(p){const t=p.tags||{};if(t.amenity&&categoryNames[t.amenity])return t.amenity;if(t.shop==='bakery')return 'bakery';if(t.shop==='butcher')return 'butcher';if(t.shop==='supermarket')return 'supermarket';if(t.shop==='convenience')return 'convenience';if(t.shop==='deli')return 'deli';return 'restaurant'}
+function getCategory(p){const t=p.tags||{};if(t.amenity&&categoryNames[t.amenity])return t.amenity;if(t.shop&&categoryNames[t.shop])return t.shop;return 'restaurant'}
 function coords(p){return p.lat!=null?[p.lat,p.lon]:p.center?[p.center.lat,p.center.lon]:null}
 function placeName(p){return getTag(p,'name','brand','operator')||'Unnamed food business'}
 function address(p){const t=p.tags||{};let bits=[t['addr:housenumber'],t['addr:street'],t['addr:suburb'],t['addr:city']||t['addr:town']];return bits.filter(Boolean).join(', ')}
@@ -118,12 +118,12 @@ $('results').innerHTML=items.map(p=>{const cat=getCategory(p),a=address(p);retur
 document.querySelectorAll('.place').forEach(el=>el.addEventListener('click',()=>selectPlace(el.dataset.id)))}
 function renderMarkers(){markerLayer.clearLayers();allPlaces.forEach(p=>{const c=coords(p);if(!c)return;const cat=getCategory(p),m=L.marker(c).bindPopup(`<b>${esc(placeName(p))}</b><br>${esc(categoryNames[cat]||'Food business')}<br><a href="#" data-select="${p.id}">View details</a>`);m.on('popupopen',()=>{const a=document.querySelector(`[data-select="${p.id}"]`);if(a)a.addEventListener('click',e=>{e.preventDefault();selectPlace(p.id)})});p._marker=m;m.addTo(markerLayer)})}
 async function loadPlaces(){ $('status').innerHTML='<span class="loading"></span>Finding mapped food businesses around Mutare…';$('results').innerHTML='<div class="empty"><span class="loading"></span>Searching OpenStreetMap…</div>';
-const q=`[out:json][timeout:35];(nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[amenity~"^(restaurant|fast_food|cafe|food_court|ice_cream)$"];nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[shop~"^(bakery|butcher|supermarket|convenience|deli)$"];);out center tags;`;
+const q=`[out:json][timeout:50];(nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[amenity~"^(restaurant|fast_food|cafe|food_court|ice_cream|bar|pub|biergarten|food_stall)$"];nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[shop~"^(bakery|butcher|supermarket|convenience|deli|confectionery|greengrocer|seafood|cheese|beverages|farm|frozen_food|health_food)$"];);out center tags;`;
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let data=null,lastError=null;
 for(const endpoint of endpoints){try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});if(!res.ok)throw new Error('Map data service returned '+res.status);data=await res.json();break}catch(e){lastError=e}}
 if(!data){$('status').textContent='Could not load map listings right now. Check your internet connection and try Refresh places.';$('results').innerHTML='<div class="empty">The public map-data service did not respond. Please try again in a moment.</div>';return}
 allPlaces=(data.elements||[]).filter(p=>coords(p)).sort((a,b)=>placeName(a).localeCompare(placeName(b)));
-renderMarkers();renderList();$('status').textContent=`Showing ${allPlaces.length} mapped food-related places within approximately 13 km of central Mutare.`;
+renderMarkers();renderList();$('status').textContent=`Showing ${allPlaces.length} mapped food-related places within approximately 25 km of central Mutare.`;
 if(!allPlaces.length)$('status').textContent='No matching mapped places were returned. This does not mean Mutare has no food businesses.';
 }
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;activeCategory=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderList()});
