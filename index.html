@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Mutare Eats — Find food around you</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--navy:#102a43;--blue:#176b87;--orange:#f59e0b;--ink:#172b4d;--muted:#64748b;--paper:#f4f7fb;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:linear-gradient(120deg,#102a43,#176b87);color:#fff;padding:17px 18px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1200px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.35rem;letter-spacing:-.4px}.logo{width:38px;height:38px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:22px}
+.tag{font-size:.78rem;color:#d8e8f1;margin-top:2px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:.9rem}
+.light{background:#fff;color:var(--navy)}.ghost{background:#ffffff20;color:white;border:1px solid #ffffff50}
+main{max-width:1200px;margin:18px auto;padding:0 14px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:14px}.intro h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.6px}.intro p{margin:0;color:var(--muted);font-size:.92rem}
+.searchrow{display:grid;grid-template-columns:1fr auto;gap:9px;margin:14px 0 10px}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #176b8718}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);color:#425466;padding:9px 12px;border-radius:999px;font-size:.82rem}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #102a4309}
+.mapwrap{position:relative;min-height:570px}#map{height:570px;width:100%;z-index:1}
+.mapnote{position:absolute;z-index:500;left:12px;bottom:12px;background:#fff;padding:8px 10px;border-radius:10px;font-size:.72rem;color:#526173;box-shadow:0 2px 12px #0002;max-width:85%}
+.listhead{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--line)}.listhead h2{font-size:1rem;margin:0}.count{font-size:.78rem;color:var(--muted)}
+.results{max-height:520px;overflow:auto}
+.place{padding:14px 16px;border-bottom:1px solid #eef2f6;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+.place:hover{background:#f8fafc}.place.selected{background:#eff7fb;border-left:4px solid var(--blue);padding-left:12px}
+.placeicon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#fff4dc;display:grid;place-items:center;font-size:21px}
+.placebody{min-width:0;flex:1}.place h3{font-size:.94rem;margin:1px 0 4px}.meta{font-size:.78rem;color:var(--muted);line-height:1.4}.pill{display:inline-block;font-size:.68rem;padding:3px 7px;border-radius:999px;background:#eaf3f7;color:#176b87;margin-top:6px}
+.empty{padding:24px 17px;color:var(--muted);font-size:.9rem;line-height:1.5}
+.status{font-size:.82rem;color:var(--muted);margin:8px 2px 13px;min-height:20px}
+.detail{display:none;margin-top:14px;padding:17px}.detail.show{display:block}.detail h2{margin:0 0 6px;font-size:1.2rem}.detail p{margin:6px 0;color:#526173;font-size:.88rem;line-height:1.5}.detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.primary{background:var(--orange);color:#172b4d}.secondary{background:#eaf3f7;color:var(--navy)}
+footer{max-width:1200px;margin:20px auto;padding:0 16px 28px;color:var(--muted);font-size:.76rem;line-height:1.5}
+.loading{display:inline-block;width:13px;height:13px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:5px}@keyframes spin{to{transform:rotate(360deg)}}
+.leaflet-popup-content{font-family:inherit}.leaflet-popup-content b{font-size:.9rem}
+@media(max-width:760px){header{padding:14px 14px 17px}.top{align-items:flex-start}.brand{font-size:1.15rem}.header-actions button{padding:9px 10px;font-size:.78rem}.intro{display:block}.intro h1{font-size:1.35rem}.layout{grid-template-columns:1fr}.mapwrap{min-height:390px}#map{height:390px}.results{max-height:390px}.detail{margin-top:12px}.searchrow{grid-template-columns:1fr}.searchrow button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><div class="brand"><span class="logo">🍽</span><span>Mutare Eats<div class="tag">Discover food around Mutare</div></span></div></div>
+  <div class="header-actions"><button class="ghost" id="locateBtn">◎ Near me</button><button class="light" id="refreshBtn">Refresh places</button></div>
+ </div>
+</header>
+<main>
+ <section class="intro"><div><h1>Find your next meal</h1><p>Explore restaurants, takeaways, cafés, bakeries and more.</p></div></section>
+ <div class="searchrow"><input id="search" type="search" placeholder="Search by business name, food or area…" aria-label="Search food businesses"><button class="primary" id="searchBtn">Search</button></div>
+ <div class="filters" id="filters">
+  <button class="chip active" data-cat="all">All food places</button>
+  <button class="chip" data-cat="restaurant">Restaurants</button>
+  <button class="chip" data-cat="fast_food">Takeaways</button>
+  <button class="chip" data-cat="cafe">Cafés</button>
+  <button class="chip" data-cat="bakery">Bakeries</button>
+  <button class="chip" data-cat="butcher">Butcheries</button>
+  <button class="chip" data-cat="supermarket">Supermarkets</button>
+  <button class="chip" data-cat="food_court">Food courts</button>
+  <button class="chip" data-cat="convenience">Food shops</button>
+ </div>
+ <div class="status" id="status" role="status">Preparing the Mutare food map…</div>
+ <div class="layout">
+  <section class="panel mapwrap"><div id="map" aria-label="Map of food businesses in Mutare"></div><div class="mapnote">Map data © OpenStreetMap contributors. Listings depend on available map data.</div></section>
+  <section class="panel">
+   <div class="listhead"><h2>Food places</h2><span class="count" id="count">Loading…</span></div>
+   <div class="results" id="results"><div class="empty"><span class="loading"></span>Loading food businesses around Mutare…</div></div>
+  </section>
+ </div>
+ <section class="panel detail" id="detail" aria-live="polite"></section>
+</main>
+<footer>
+ <b>About this directory:</b> Mutare Eats uses publicly mapped OpenStreetMap information. Listings may be incomplete, outdated or incorrectly categorised. Please confirm opening hours, prices, menus and availability directly with each business. Mutare Eats does not take orders or arrange deliveries in this first version.
+ <br><br>Map tiles © OpenStreetMap contributors · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Copyright and attribution</a> · Data supplied by the OpenStreetMap Overpass API.
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const MUTARE=[-18.9707,32.6709], RADIUS=13000;
+const map=L.map('map').setView(MUTARE,13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const markerLayer=L.layerGroup().addTo(map);
+let allPlaces=[],activeCategory='all',selectedId=null,userMarker=null;
+const $=id=>document.getElementById(id);
+const categoryNames={restaurant:'Restaurant',fast_food:'Takeaway / Fast food',cafe:'Café',bakery:'Bakery',butcher:'Butchery',supermarket:'Supermarket',food_court:'Food court',convenience:'Food shop',deli:'Deli',ice_cream:'Ice cream'};
+const categoryIcons={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',bakery:'🥐',butcher:'🥩',supermarket:'🛒',food_court:'🍴',convenience:'🏪',deli:'🥪',ice_cream:'🍦'};
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function getTag(p,...keys){for(const k of keys){if(p.tags&&p.tags[k])return p.tags[k]}return ''}
+function getCategory(p){const t=p.tags||{};if(t.amenity&&categoryNames[t.amenity])return t.amenity;if(t.shop==='bakery')return 'bakery';if(t.shop==='butcher')return 'butcher';if(t.shop==='supermarket')return 'supermarket';if(t.shop==='convenience')return 'convenience';if(t.shop==='deli')return 'deli';return 'restaurant'}
+function coords(p){return p.lat!=null?[p.lat,p.lon]:p.center?[p.center.lat,p.center.lon]:null}
+function placeName(p){return getTag(p,'name','brand','operator')||'Unnamed food business'}
+function address(p){const t=p.tags||{};let bits=[t['addr:housenumber'],t['addr:street'],t['addr:suburb'],t['addr:city']||t['addr:town']];return bits.filter(Boolean).join(', ')}
+function websiteUrl(raw){if(!raw)return '';return /^https?:\/\//i.test(raw)?raw:'https://'+raw}
+function visiblePlaces(){const q=$('search').value.trim().toLowerCase();return allPlaces.filter(p=>{const t=p.tags||{},cat=getCategory(p);if(activeCategory!=='all'&&cat!==activeCategory)return false;if(!q)return true;return [placeName(p),categoryNames[cat],t.cuisine,t['addr:street'],t['addr:suburb'],t['addr:city'],t.description].filter(Boolean).join(' ').toLowerCase().includes(q)})}
+function selectPlace(id){const p=allPlaces.find(x=>String(x.id)===String(id));if(!p)return;selectedId=String(id);const c=coords(p);if(c)map.setView(c,17);renderList();showDetail(p);if(p._marker)p._marker.openPopup()}
+function showDetail(p){const t=p.tags||{},cat=getCategory(p),c=coords(p),phone=getTag(p,'phone','contact:phone'),site=getTag(p,'website','contact:website'),menu=getTag(p,'menu','contact:menu'),addr=address(p),cuisine=getTag(p,'cuisine'),hours=getTag(p,'opening_hours');let html=`<h2>${esc(placeName(p))}</h2><span class="pill">${esc(categoryNames[cat]||'Food business')}</span>`;
+if(cuisine)html+=`<p><b>Food:</b> ${esc(cuisine.replaceAll(';',', '))}</p>`;
+html+=`<p><b>Address:</b> ${esc(addr||'Address not listed — use the map pin for location.')}</p>`;
+if(phone)html+=`<p><b>Phone:</b> ${esc(phone)}</p>`;
+if(hours)html+=`<p><b>Opening hours:</b> ${esc(hours)}</p>`;
+if(t.description)html+=`<p>${esc(t.description)}</p>`;
+html+=`<p><b>Menu:</b> ${menu?`<a href="${esc(websiteUrl(menu))}" target="_blank" rel="noopener">View menu</a>`:'No menu link listed yet.'}</p>`;
+html+='<div class="detail-actions">';
+if(phone)html+=`<a class="btn primary" href="tel:${esc(phone.replace(/[^\d+]/g,''))}">Call business</a>`;
+if(c)html+=`<a class="btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c[0]},${c[1]}">Get directions</a>`;
+if(site)html+=`<a class="btn secondary" target="_blank" rel="noopener" href="${esc(websiteUrl(site))}">Website</a>`;
+if(menu)html+=`<a class="btn secondary" target="_blank" rel="noopener" href="${esc(websiteUrl(menu))}">Menu link</a>`;
+html+=`<a class="btn secondary" target="_blank" rel="noopener" href="https://www.openstreetmap.org/${p.type}/${p.id}">View map record</a></div>`;
+$('detail').innerHTML=html;$('detail').classList.add('show');}
+function renderList(){const items=visiblePlaces();$('count').textContent=items.length+' found';if(!items.length){$('results').innerHTML='<div class="empty">No matching mapped businesses found. Try another search or category. The directory may not yet include every food outlet in Mutare.</div>';return}
+$('results').innerHTML=items.map(p=>{const cat=getCategory(p),a=address(p);return `<article class="place ${String(p.id)===selectedId?'selected':''}" data-id="${p.id}"><div class="placeicon">${categoryIcons[cat]||'🍴'}</div><div class="placebody"><h3>${esc(placeName(p))}</h3><div class="meta">${esc(categoryNames[cat]||'Food business')}${p.tags?.cuisine?' · '+esc(p.tags.cuisine):''}${a?'<br>'+esc(a):''}</div><span class="pill">${p.tags?.phone?'Phone listed':'Contact details not listed'}</span></div></article>`}).join('');
+document.querySelectorAll('.place').forEach(el=>el.addEventListener('click',()=>selectPlace(el.dataset.id)))}
+function renderMarkers(){markerLayer.clearLayers();allPlaces.forEach(p=>{const c=coords(p);if(!c)return;const cat=getCategory(p),m=L.marker(c).bindPopup(`<b>${esc(placeName(p))}</b><br>${esc(categoryNames[cat]||'Food business')}<br><a href="#" data-select="${p.id}">View details</a>`);m.on('popupopen',()=>{const a=document.querySelector(`[data-select="${p.id}"]`);if(a)a.addEventListener('click',e=>{e.preventDefault();selectPlace(p.id)})});p._marker=m;m.addTo(markerLayer)})}
+async function loadPlaces(){ $('status').innerHTML='<span class="loading"></span>Finding mapped food businesses around Mutare…';$('results').innerHTML='<div class="empty"><span class="loading"></span>Searching OpenStreetMap…</div>';
+const q=`[out:json][timeout:35];(nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[amenity~"^(restaurant|fast_food|cafe|food_court|ice_cream)$"];nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[shop~"^(bakery|butcher|supermarket|convenience|deli)$"];);out center tags;`;
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];let data=null,lastError=null;
+for(const endpoint of endpoints){try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});if(!res.ok)throw new Error('Map data service returned '+res.status);data=await res.json();break}catch(e){lastError=e}}
+if(!data){$('status').textContent='Could not load map listings right now. Check your internet connection and try Refresh places.';$('results').innerHTML='<div class="empty">The public map-data service did not respond. Please try again in a moment.</div>';return}
+allPlaces=(data.elements||[]).filter(p=>coords(p)).sort((a,b)=>placeName(a).localeCompare(placeName(b)));
+renderMarkers();renderList();$('status').textContent=`Showing ${allPlaces.length} mapped food-related places within approximately 13 km of central Mutare.`;
+if(!allPlaces.length)$('status').textContent='No matching mapped places were returned. This does not mean Mutare has no food businesses.';
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;activeCategory=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderList()});
+$('searchBtn').addEventListener('click',renderList);$('search').addEventListener('input',renderList);$('search').addEventListener('keydown',e=>{if(e.key==='Enter')renderList()});
+$('refreshBtn').addEventListener('click',loadPlaces);
+$('locateBtn').addEventListener('click',()=>{if(!navigator.geolocation){$('status').textContent='Location is not supported by this browser.';return}$('status').textContent='Requesting your location…';navigator.geolocation.getCurrentPosition(pos=>{const c=[pos.coords.latitude,pos.coords.longitude];map.setView(c,15);if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#176b87',fillOpacity:1}).addTo(map).bindPopup('You are here').openPopup();$('status').textContent='Showing your location. Your location is not stored by Mutare Eats.'},err=>{$('status').textContent=err.code===1?'Location permission was denied. You can still explore Mutare.':'Could not determine your location. You can still explore Mutare.'},{enableHighAccuracy:true,timeout:10000})});
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+loadPlaces();
+</script>
+</body>
+</html>
