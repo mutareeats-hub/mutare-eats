@@ -5,142 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mutare Eats - Discover great food around Mutare</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--navy:#102a43;--blue:#176b87;--teal:#16a6a1;--orange:#ff8b02;--bg:#f4f6f8}
-*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:var(--bg)}
-.topbar{background:var(--navy);color:#fff;padding:14px 16px}
-.topbar h1{margin:0;font-size:22px} .topbar p{margin:4px 0 0;opacity:.8;font-size:13px}
-.searchbar{display:flex;gap:8px;padding:10px;background:#fff}
-.searchbar input{flex:1;padding:12px;border-radius:10px;border:1px solid #ddd}
-.searchbar button{background:var(--orange);border:0;color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold}
-.areabar{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#fff}
-.areabar button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold;cursor:pointer}
-.areabar button.active{background:var(--navy);color:#fff}
-.catbar{display:flex;gap:10px;overflow-x:auto;padding:10px;background:#fff}
-.cat{flex:0 0 72px;text-align:center;cursor:pointer;background:#fff;border:1px solid #eee;border-radius:14px;padding:8px 4px}
-.cat img{width:52px;height:52px;object-fit:contain}
-.cat div{font-size:12px;font-weight:bold;margin-top:2px}
-.cat.active{border-color:var(--orange);background:#fff7e8}
-#map{height:52vh;width:100%;z-index:1}
-.drawer{background:#fff;border-radius:18px 18px 0 0;margin-top:-14px;position:relative;z-index:2;padding:12px 14px 20px}
-.drawer-handle{width:44px;height:5px;background:#ddd;border-radius:99px;margin:0 auto 10px}
-.place{border-bottom:1px solid #eee;padding:10px 0;display:flex;gap:10px;align-items:center}
-.place img{width:48px;height:48px;border-radius:12px}
-.place b{font-size:15px} .place small{color:#666}
-.badge{font-size:11px;padding:3px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;overflow:hidden}
+.topbar{background:#102a43;color:#fff;padding:12px 16px}
+.topbar h1{margin:0;font-size:20px} .topbar p{margin:2px 0 0;opacity:.8;font-size:12px}
+.searchbar{display:flex;gap:8px;padding:8px;background:#fff}
+.searchbar input{flex:1;padding:11px;border-radius:10px;border:1px solid #ddd}
+.searchbar button{background:#ff8b02;border:0;color:#fff;padding:11px 14px;border-radius:10px;font-weight:bold}
+#map{height:calc(100vh - 104px);width:100%;z-index:1}
+.dot-pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#exploreBar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;z-index:500;padding:8px 14px 12px;box-shadow:0 -3px 15px rgba(0,0,0,.15);cursor:pointer}
+#exploreBar .handle{width:44px;height:5px;background:#ddd;border-radius:99px;margin:0 auto 6px}
+#exploreBar b{font-size:15px} #exploreBar span{font-size:12px;color:#666;float:right}
+#exploreDrawer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:600;padding:10px 14px 16px;box-shadow:0 -5px 25px rgba(0,0,0,.25);display:none;height:20vh;overflow-y:auto}
+#exploreDrawer .handle{width:44px;height:5px;background:#ddd;border-radius:99px;margin:0 auto 8px;cursor:pointer}
+.drawer-head{display:flex;justify-content:space-between;align-items:center}
+.drawer-head h2{margin:0;font-size:17px}
+.drawer-head button{background:#eee;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
+#count{color:#666;font-size:12px;margin:4px 0 8px}
+.catGrid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.catChip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #eee;border-radius:99px;background:#fff;font-size:12px;font-weight:bold;cursor:pointer}
+.catChip.active{background:#102a43;color:#fff;border-color:#102a43}
+.catChip .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.areaRow{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.areaRow button{white-space:nowrap;padding:6px 10px;border-radius:99px;border:1px solid #ddd;background:#fff;font-size:12px;font-weight:bold;cursor:pointer}
+.areaRow button.active{background:#102a43;color:#fff}
+.place{border-bottom:1px solid #eee;padding:9px 0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.place .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;border:1px solid #fff;box-shadow:0 0 0 1px #ddd}
+.place b{font-size:14px} .place small{color:#666;font-size:12px}
+.badge{font-size:10px;padding:3px 7px;border-radius:99px;color:#fff;white-space:nowrap}
 .green{background:#22a55b}.yellow{background:#e6a800}.red{background:#e63946}
+#popup{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:700;padding:16px 16px 22px;box-shadow:0 -5px 20px rgba(0,0,0,.2);display:none;max-height:70vh;overflow-y:auto}
+#popup .close{position:absolute;right:14px;top:10px;background:#eee;border:0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+#popup h2{margin:0 0 6px;font-size:18px} #popup p{margin:4px 0;color:#444;font-size:14px}
+.btn{display:block;text-align:center;padding:12px;border-radius:10px;font-weight:bold;text-decoration:none;margin-top:10px;font-size:14px}
+.btn-dir{background:#102a43;color:#fff}
+.btn-call{background:#22a55b;color:#fff}
+.btn-grey{background:#eee;color:#333}
+.honest{font-size:11px;color:#666;background:#fff7e8;padding:8px;border-radius:8px;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="topbar"><h1>Mutare Eats</h1><p>Discover great food around Mutare</p></div>
+<div class="topbar"><h1>Mutare Eats</h1><p>Discover great food around Mutare - Community Guide</p></div>
 <div class="searchbar"><input id="search" placeholder="Search food, outlet or neighbourhood"><button onclick="doSearch()">Find</button></div>
-<div class="areabar" id="areabar">
-<button class="active" onclick="filterArea('all',this)">All Mutare</button>
+<div id="map"></div>
+<div id="exploreBar" onclick="openExplore()"><div class="handle"></div><b>Explore Mutare Eats</b><span id="barCount">59 places ↑ Tap to open</span></div>
+<div id="exploreDrawer">
+<div class="handle" onclick="closeExplore()"></div>
+<div class="drawer-head"><h2>Explore Mutare Eats</h2><button onclick="closeExplore()">✕</button></div>
+<p id="count">Loading...</p>
+<div class="honest">⚠️ Pins show AREA / STREET, not exact doorstep. Directions open Google Maps search by name + address, so Google gives the exact location. Phones shown only where confirmed.</div>
+<div class="catGrid">
+<div class="catChip" onclick="filterCat('restaurant',this)"><span class="dot" style="background:#e63946"></span>Sadza</div>
+<div class="catChip" onclick="filterCat('fast-food',this)"><span class="dot" style="background:#ff8b02"></span>Fast Food</div>
+<div class="catChip" onclick="filterCat('cafe',this)"><span class="dot" style="background:#176b87"></span>Cafe</div>
+<div class="catChip" onclick="filterCat('bakery',this)"><span class="dot" style="background:#e6a800"></span>Bakery</div>
+<div class="catChip" onclick="filterCat('butchery',this)"><span class="dot" style="background:#6a1b9a"></span>Butchery</div>
+</div>
+<div class="areaRow" id="areabar">
+<button class="active" onclick="filterArea('all',this)">All</button>
 <button onclick="filterArea('City Centre',this)">CBD</button>
 <button onclick="filterArea('Sakubva',this)">Sakubva</button>
 <button onclick="filterArea('Dangamvura',this)">Dangamvura</button>
 <button onclick="filterArea('Chikanga',this)">Chikanga</button>
-<button onclick="filterArea('Hobhouse',this)">Hobhouse</button>
+<button onclick="filterArea('Florida',this)">Florida</button>
 <button onclick="filterArea('Vumba',this)">Vumba</button>
 <button onclick="filterArea('MorningSide',this)">MorningSide</button>
+<button onclick="filterArea('Christmas Pass',this)">Christmas Pass</button>
+<button onclick="filterArea('Chimanimani Rd',this)">Chimanimani Rd</button>
 </div>
-<div class="catbar" id="catbar">
-<div class="cat" onclick="filterCat('restaurant',this)"><img src="https://img.icons8.com/3d-fluency/94/rice-bowl.png"><div>Sadza</div></div>
-<div class="cat" onclick="filterCat('fast-food',this)"><img src="https://img.icons8.com/3d-fluency/94/hamburger.png"><div>Fast Food</div></div>
-<div class="cat" onclick="filterCat('cafe',this)"><img src="https://img.icons8.com/3d-fluency/94/coffee-to-go.png"><div>Cafe</div></div>
-<div class="cat" onclick="filterCat('bakery',this)"><img src="https://img.icons8.com/3d-fluency/94/bread.png"><div>Bakery</div></div>
-<div class="cat" onclick="filterCat('butchery',this)"><img src="https://img.icons8.com/3d-fluency/94/cut-of-meat.png"><div>Butchery</div></div>
-</div>
-<div id="map"></div>
-<div class="drawer"><div class="drawer-handle"></div>
-<h2 style="margin:0">Explore Mutare Eats</h2>
-<p id="count" style="color:#666;margin:6px 0">Loading...</p>
 <div id="results"></div>
 </div>
+<div id="popup"><button class="close" onclick="closePopup()">✕</button><div id="popupContent"></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let places=[];let active='all';let activeArea='all';let userMarker=null;
+let places=[];let active='all';let activeArea='all';
 const $=(id)=>document.getElementById(id);
+function dotColor(cat){return cat==='cafe'?'#176b87':cat==='fast-food'?'#ff8b02':cat==='bakery'?'#e6a800':cat==='butchery'?'#6a1b9a':'#e63946';}
 const rawPlaces=[
-{name:"Misrsh Restaurant",cat:"restaurant",address:"46/48 Second Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9755,lng:32.6665},
-{name:"Cafe Alana",cat:"cafe",address:"10 Taylor Avenue, MorningSide, Mutare",area:"MorningSide",phone:"",source:"Public directory listing",lat:-18.9725,lng:32.66},
-{name:"Chicken Inn - Sakubva",cat:"fast-food",address:"Corner Aerodrome Road and A3, Sakubva",area:"Sakubva",phone:"",source:"Public directory listing",lat:-18.984,lng:32.65},
-{name:"Halal House",cat:"fast-food",address:"Shop 2, Belmont Building, 93 Herbert Chitepo Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9768,lng:32.6665},
-{name:"Bistro Grill n Wash",cat:"restaurant",address:"71 First Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.975,lng:32.6695},
-{name:"Fourth Street Cafe",cat:"cafe",address:"104 Fourth Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.976,lng:32.668},
-{name:"Mi Casa",cat:"restaurant",address:"62 Fourth Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9762,lng:32.6675},
-{name:"Padamoro Restaurant",cat:"restaurant",address:"61 Fourth Street, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9761,lng:32.6672},
-{name:"Mutare Club",cat:"restaurant",address:"Magood Avenue, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.971,lng:32.659},
-{name:"Nando's Mutare",cat:"fast-food",address:"32 Second Ave, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9751,lng:32.668},
-{name:"Chicken Inn CBD",cat:"fast-food",address:"Simbisa Building, Aerodrome Rd, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.974,lng:32.6635},
-{name:"Pizza Inn CBD",cat:"fast-food",address:"Simbisa Building, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.974,lng:32.6635},
-{name:"Baker's Inn CBD",cat:"bakery",address:"Simbisa Building, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.974,lng:32.6635},
-{name:"Chicken Slice CBD",cat:"fast-food",address:"69 Second St, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9755,lng:32.6675},
-{name:"Eat n Lick Mutare",cat:"fast-food",address:"Herbert Chitepo St, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.976,lng:32.667},
-{name:"Sizzlers Fast Foods",cat:"fast-food",address:"Herbert Chitepo St, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9765,lng:32.666},
-{name:"Kapoto Restaurant",cat:"restaurant",address:"Vintcent Ave, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.977,lng:32.665},
-{name:"Cavery Restaurant",cat:"restaurant",address:"Simon Mazorodze Rd, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9762,lng:32.6645},
-{name:"Annalie's Cafe",cat:"cafe",address:"111 Second St, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9748,lng:32.6678},
-{name:"The Hoot Cafe",cat:"cafe",address:"Cnr Jason Moyo / Arcadia Rd, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9735,lng:32.664},
-{name:"Hotplate Grillhouse",cat:"restaurant",address:"Target Area, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.978,lng:32.6685},
-{name:"KwaFatso kuSadza",cat:"restaurant",address:"Target Area, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.9785,lng:32.669},
-{name:"Mimach Restaurant",cat:"restaurant",address:"CBD, Mutare",area:"City Centre",phone:"",source:"Unverified - Landmark Pin",lat:-18.976,lng:32.6655},
-{name:"Karen's Kitchen",cat:"restaurant",address:"CBD, Mutare",area:"City Centre",phone:"",source:"Unverified - Landmark Pin",lat:-18.9758,lng:32.6662},
-{name:"Moto-Moto Braai Cluster",cat:"restaurant",address:"CBD Bus Stops, Mutare - 5+ stands from 3pm to 1am",area:"City Centre",phone:"",source:"Street Cluster",lat:-18.9775,lng:32.668},
-{name:"Mavuto's Kitchen",cat:"restaurant",address:"Church St, Mutare",area:"City Centre",phone:"",source:"Unverified - Landmark Pin",lat:-18.9745,lng:32.6658},
-{name:"Hellenic Club",cat:"restaurant",address:"Mutare Centre, Mutare",area:"City Centre",phone:"",source:"Public directory listing",lat:-18.97,lng:32.658},
-{name:"Sakubva Market Braai & Sadza Cluster",cat:"restaurant",address:"Inside Sakubva Musika, Sakubva - 15+ stalls daily",area:"Sakubva",phone:"",source:"Street Cluster",lat:-18.9845,lng:32.651},
-{name:"Sakubva Rank Braai Cluster",cat:"restaurant",address:"Sakubva Rank, Sakubva - from 3pm",area:"Sakubva",phone:"",source:"Street Cluster",lat:-18.983,lng:32.6525},
-{name:"PaMupedzanhamo Braai",cat:"restaurant",address:"Near Sakubva Rank, opposite Total, Sakubva",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.9835,lng:32.653},
-{name:"Mai Chipo's Stand",cat:"restaurant",address:"Behind Sakubva Market, Sakubva",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.9848,lng:32.6505},
-{name:"Mai Nyamakanga",cat:"restaurant",address:"Sakubva, Mutare",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.985,lng:32.6515},
-{name:"Sakubva Tuckshop Food Row",cat:"fast-food",address:"Main Sakubva shops - 8+ tuckshops Kota/Chips/Hot Dog",area:"Sakubva",phone:"",source:"Street Cluster",lat:-18.9855,lng:32.652},
-{name:"Kolkata Kacchi & Taz",cat:"restaurant",address:"Musa Rd, Sakubva",area:"Sakubva",phone:"",source:"Public directory listing",lat:-18.986,lng:32.649},
-{name:"Franco Foods",cat:"restaurant",address:"Sakubva garden, Sakubva",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.9865,lng:32.65},
-{name:"Credo's For Grabs",cat:"fast-food",address:"Sakubva, Mutare",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.9842,lng:32.6518},
-{name:"Hotspring Restaurant",cat:"restaurant",address:"Aerodrome Rd, Sakubva",area:"Sakubva",phone:"",source:"Public directory listing",lat:-18.982,lng:32.648},
-{name:"Nzwisa Ukuzwa",cat:"restaurant",address:"Stand 3878, Sakubva",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.987,lng:32.652},
-{name:"Oceanside Restaurant & Bar",cat:"restaurant",address:"10772 Nyakamete, Sakubva",area:"Sakubva",phone:"",source:"Unverified - Landmark Pin",lat:-18.988,lng:32.653},
-{name:"Dangamvura Rank Braai Cluster",cat:"restaurant",address:"Dangamvura Rank - 10+ stands from 3pm",area:"Dangamvura",phone:"",source:"Street Cluster",lat:-18.97,lng:32.62},
-{name:"Dangamvura Tuckshop Row",cat:"fast-food",address:"Main Dangamvura shops - 10+ stalls",area:"Dangamvura",phone:"",source:"Street Cluster",lat:-18.971,lng:32.621},
-{name:"Dangamvura Weekend Gango",cat:"restaurant",address:"Dangamvura township streets Fri-Sun",area:"Dangamvura",phone:"",source:"Street Cluster",lat:-18.972,lng:32.622},
-{name:"PaJasper - Goneway",cat:"restaurant",address:"Plot 1 Dora, Dangamvura",area:"Dangamvura",phone:"",source:"Public directory listing",lat:-18.968,lng:32.618},
-{name:"Chitsa Bar and Grill",cat:"restaurant",address:"Boka Complex, Dangamvura",area:"Dangamvura",phone:"",source:"Unverified - Landmark Pin",lat:-18.969,lng:32.619},
-{name:"Madziro Bar",cat:"restaurant",address:"Dangamvura / East side, garden",area:"Dangamvura",phone:"",source:"Public directory listing",lat:-18.965,lng:32.615},
-{name:"Seven Sisters Chief Burger",cat:"fast-food",address:"Target Area / Dangamvura side",area:"Dangamvura",phone:"",source:"Unverified - Landmark Pin",lat:-18.973,lng:32.623},
-{name:"Pahukama Bar",cat:"restaurant",address:"Dangamvura, Mutare",area:"Dangamvura",phone:"",source:"Unverified - Landmark Pin",lat:-18.9715,lng:32.6205},
-{name:"Chikanga Rank Braai Cluster",cat:"restaurant",address:"Chikanga Rank - 10+ stands, 6pm",area:"Chikanga",phone:"",source:"Street Cluster",lat:-18.99,lng:32.67},
-{name:"Chikanga Shopping Centre Stalls",cat:"restaurant",address:"Chikanga shops, Chikanga",area:"Chikanga",phone:"",source:"Street Cluster",lat:-18.991,lng:32.671},
-{name:"Chikanga Weekend Gango",cat:"restaurant",address:"Chikanga streets Fri-Sun",area:"Chikanga",phone:"",source:"Street Cluster",lat:-18.992,lng:32.672},
-{name:"Acid Bar",cat:"restaurant",address:"Chikanga, Mutare",area:"Chikanga",phone:"",source:"Unverified - Landmark Pin",lat:-18.989,lng:32.669},
-{name:"Pedu Paye - Braai Out",cat:"restaurant",address:"Chikanga / Osborne Dam Rd, Chikanga",area:"Chikanga",phone:"",source:"Unverified - Landmark Pin",lat:-18.993,lng:32.673},
-{name:"Hillside Sports Club",cat:"restaurant",address:"Hillside, Mutare",area:"Hobhouse",phone:"",source:"Public directory listing",lat:-18.96,lng:32.66},
-{name:"Portuguese Club",cat:"restaurant",address:"Mutare",area:"Hobhouse",phone:"",source:"Public directory listing",lat:-18.962,lng:32.662},
-{name:"Westwood Cafe",cat:"cafe",address:"Mutare",area:"Hobhouse",phone:"",source:"Public directory listing",lat:-18.965,lng:32.655},
-{name:"Tony's Coffee Shop",cat:"cafe",address:"24km Bvumba Rd, Vumba",area:"Vumba",phone:"",source:"Public directory listing",lat:-18.92,lng:32.7},
-{name:"Brews and Barrels",cat:"restaurant",address:"Florida, Mutare",area:"Hobhouse",phone:"",source:"Unverified - Landmark Pin",lat:-18.968,lng:32.665},
-{name:"The Departure Lounge",cat:"restaurant",address:"Mutare",area:"City Centre",phone:"",source:"Unverified - Landmark Pin",lat:-18.973,lng:32.666},
-{name:"Skyview City Restaurant",cat:"restaurant",address:"Mutare",area:"Hobhouse",phone:"",source:"Unverified - Landmark Pin",lat:-18.966,lng:32.663},
-{name:"Sabi Star",cat:"restaurant",address:"Mutare",area:"Hobhouse",phone:"",source:"Unverified - Landmark Pin",lat:-18.964,lng:32.661},
-];
-function catFromTags(t){if(!t)return"restaurant";t=t.toLowerCase();if(t.includes("cafe"))return"cafe";if(t.includes("fast"))return"fast-food";if(t.includes("bakery"))return"bakery";if(t.includes("butch"))return"butchery";return"restaurant";}
-function addFrom(list){list.forEach(d=>{if(d.lat&&d.lng)places.push(d);});}
-function addOne(data){if(data.lat&&data.lng)places.push(data);}
-function merge(){addFrom(rawPlaces);}
-merge();
-const map=L.map('map').setView([-18.975,32.668],13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
-let markers=L.layerGroup().addTo(map);
-function getIcon(cat){let url=cat==='cafe'?'https://img.icons8.com/3d-fluency/94/coffee-to-go.png':cat==='fast-food'?'https://img.icons8.com/3d-fluency/94/hamburger.png':cat==='bakery'?'https://img.icons8.com/3d-fluency/94/bread.png':cat==='butchery'?'https://img.icons8.com/3d-fluency/94/cut-of-meat.png':'https://img.icons8.com/3d-fluency/94/rice-bowl.png';return L.icon({iconUrl:url,iconSize:[42,42],iconAnchor:[21,42],popupAnchor:[0,-35]});}
-function currentList(){let q=($('search').value||'').toLowerCase();return places.filter(p=>(active==='all'||p.cat===active)&&(activeArea==='all'||p.area===activeArea)&&(!q||p.name.toLowerCase().includes(q)||p.address.toLowerCase().includes(q)||p.area.toLowerCase().includes(q)));}
-function renderMarkers(){markers.clearLayers();let list=currentList();list.forEach(p=>{let m=L.marker([p.lat,p.lng],{icon:getIcon(p.cat)}).addTo(markers);let badge=p.source.includes('Street Cluster')?'Street Cluster':p.source.includes('Unverified')?'Unverified - Landmark Pin':'Verified';m.bindPopup('<b>'+p.name+'</b><br>'+p.cat+' • '+p.area+'<br>'+p.address+'<br><small>'+badge+' • '+p.source+'</small>');});return list;}
-function render(){let list=renderMarkers();$('count').textContent=list.length+' mapped pins • '+places.length+' total places in Mutare';let html='';list.forEach(p=>{let badgeClass=p.source.includes('Street Cluster')?'red':p.source.includes('Unverified')?'yellow':'green';let badge=p.source.includes('Street Cluster')?'Street Cluster':p.source.includes('Unverified')?'Unverified':'Verified';let img=p.cat==='cafe'?'https://img.icons8.com/3d-fluency/94/coffee-to-go.png':p.cat==='fast-food'?'https://img.icons8.com/3d-fluency/94/hamburger.png':p.cat==='bakery'?'https://img.icons8.com/3d-fluency/94/bread.png':'https://img.icons8.com/3d-fluency/94/rice-bowl.png';html+='<div class="place"><img src="'+img+'"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.area+' • '+p.cat+' • '+p.address+'</small></div><span class="badge '+badgeClass+'">'+badge+'</span></div>';});$('results').innerHTML=html||'<p>No places found. Try All Mutare.</p>';if(list.length>0){let b=L.latLngBounds(list.map(p=>[p.lat,p.lng]));map.fitBounds(b,{padding:[20,20]});}}
-function filterArea(area,el){activeArea=area;document.querySelectorAll('#areabar button').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
-function filterCat(cat,el){active=(active===cat?'all':cat);document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));if(active!=='all')el.classList.add('active');render();}
-function doSearch(){render();}
-$('search').addEventListener('input',()=>render());
-render();
-</script>
-</body>
-</html>
+{name:"Misrsh Restaurant",cat:"restaurant",address:"46/48 Second Street, Mutare",area:"City Centre",phone:"",confidence:"Community reported - address not on Google, ask locally",lat:-18.9755,lng:32.6665},
+{name:"Cafe Alana",cat:"cafe",address:"10 Taylor Avenue, MorningSide, Mutare",area:"MorningSide",phone:"+263771624348",confidence:"Address from Google listing - 10 Taylor Ave",lat:-18.9725,lng:32.66},
+{name:"Chicken Inn - Sakubva",cat:"fast-food",address:"Long Distance Bus Terminus, 75 Chimanimani Rd, Sakubva",area:"Sakubva",phone:"",confidence:"Address from Google listing - 75 Chimanimani Rd",lat:-18.984,lng:32.65},
+{name:"Halal House",cat:"fast-food",address:"Shop 2, Belmont Building, 93 Herbert Chitepo Street, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 93 Herbert Chitepo St",lat:-18.9768,lng:32.6665},
+{name:"Bistro Grill n Wash",cat:"restaurant",address:"71 First Street, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 71 First St",lat:-18.975,lng:32.6695},
+{name:"Fourth Street Cafe",cat:"cafe",address:"104 Fourth Street, Mutare",area:"City Centre",phone:"",confidence:"Community reported - address not on Google, ask locally",lat:-18.976,lng:32.668},
+{name:"Mi Casa",cat:"restaurant",address:"62 Fourth Street, Mutare",area:"City Centre",phone:"",confidence:"Community reported - address not on Google, ask locally",lat:-18.9762,lng:32.6675},
+{name:"Padamoro Restaurant",cat:"restaurant",address:"61 Fourth Street, Mutare",area:"City Centre",phone:"",confidence:"Community reported - address not on Google, ask locally",lat:-18.9761,lng:32.6672},
+{name:"Mutare Club",cat:"restaurant",address:"Magood Avenue, Mutare",area:"City Centre",phone:"",confidence:"Area known, doorstep not confirmed",lat:-18.971,lng:32.659},
+{name:"Nando's Mutare",cat:"fast-food",address:"32 Second Ave, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 32 Second Ave",lat:-18.9751,lng:32.668},
+{name:"Chicken Inn CBD",cat:"fast-food",address:"70 Herbert Chitepo St, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 70 Herbert Chitepo St",lat:-18.974,lng:32.6635},
+{name:"Pizza Inn CBD",cat:"fast-food",address:"Simbisa Building, Mutare",area:"City Centre",phone:"",confidence:"Building known, doorstep not confirmed",lat:-18.974,lng:32.6635},
+{name:"Baker's Inn CBD",cat:"bakery",address:"Simbisa Building, Mutare",area:"City Centre",phone:"",confidence:"Building known, doorstep not confirmed",lat:-18.974,lng:32.6635},
+{name:"Chicken Slice CBD",cat:"fast-food",address:"69 Second St, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 69 Second St",lat:-18.9755,lng:32.6675},
+{name:"Eat n Lick Mutare",cat:"fast-food",address:"Herbert Chitepo St, Mutare",area:"City Centre",phone:"",confidence:"Street known, doorstep not confirmed",lat:-18.976,lng:32.667},
+{name:"Sizzlers Fast Foods",cat:"fast-food",address:"Herbert Chitepo St, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - Herbert Chitepo St",lat:-18.9765,lng:32.666},
+{name:"Kapoto Restaurant",cat:"restaurant",address:"Vintcent Ave, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - Vintcent Ave",lat:-18.977,lng:32.665},
+{name:"Cavery Restaurant",cat:"restaurant",address:"Simon Mazorodze Rd, Mutare",area:"City Centre",phone:"",confidence:"Street known, doorstep not confirmed",lat:-18.9762,lng:32.6645},
+{name:"Annalie's Cafe",cat:"cafe",address:"111 Second St, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 111 Second St",lat:-18.9748,lng:32.6678},
+{name:"The Hoot Cafe",cat:"cafe",address:"1 Arcadia Rd, Cnr Jason Moyo St, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 1 Arcadia Rd",lat:-18.9735,lng:32.664},
+{name:"Hotplate Grillhouse",cat:"restaurant",address:"Target Area, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - Target Area",lat:-18.978,lng:32.6685},
+{name:"KwaFatso kuSadza",cat:"restaurant",address:"Target Area, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - Target Area",lat:-18.9785,lng:32.669},
+{name:"Mimach Restaurant",cat:"restaurant",address:"66/68 Second Street, Mutare",area:"City Centre",phone:"",confidence:"Address from Google listing - 66/68 Second St",lat:-18.976,lng:32.6655},
+{name:"Karen's Kitchen",cat:"restaurant",address:"Target Area, Mutare",area:"City Centre",phone:"
