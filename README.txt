@@ -1,25 +1,17 @@
-# Mutare Eats — first map-based prototype
+MUTARE EATS - COMPLETE REDESIGN TEST PACKAGE
 
-## Run locally
-1. Extract this ZIP.
-2. Open `index.html` in a modern browser with internet access.
-3. Allow location access only if you want to use **Near me**.
+Contents:
+- index.html: mobile-first map redesign with a bottom pop-up drawer and researched Mutare outlet directory.
 
-Some browsers restrict location and service-worker features when opening files directly. For proper PWA installation, publish the folder to an HTTPS static host.
+INSTALLATION:
+1. Open your GitHub repository: https://github.com/mutareeats-hub/mutare-eats
+2. Open index.html, choose Edit (pencil), replace its contents with this index.html, and commit the change.
+3. GitHub Pages will publish the updated site.
 
-## Publish free
-A simple option is GitHub Pages:
-1. Create/sign in to GitHub.
-2. Create a public repository named `mutare-eats`.
-3. Upload all four files/folders in this ZIP to the repository root.
-4. In repository Settings → Pages, choose deploy from branch `main` and folder `/ (root)`.
-5. Open the published HTTPS URL on Android Chrome → menu → Add to Home screen / Install app.
-
-## Data and limitations
-- Food businesses are queried live from OpenStreetMap via public Overpass API endpoints.
-- The search is centred on Mutare (-18.9707, 32.6709) with an approximately 13 km radius.
-- Coverage depends on what volunteers have mapped. It is not a complete or verified directory.
-- Phone numbers, addresses, opening hours, menus and websites appear only when mapped.
-- This prototype does not accept orders, take payments, store accounts, or provide an admin panel.
-- Public Overpass endpoints and OSM tiles are community services with fair-use policies. Do not overload them or use this setup as a high-traffic commercial backend without reviewing service policies and arranging suitable infrastructure.
-- OpenStreetMap data is licensed under the ODbL. Keep attribution visible.
+IMPORTANT DATA NOTES:
+- The directory combines researched public listings with live OpenStreetMap results.
+- Exact map pins are shown only for records that have coordinates from OpenStreetMap.
+- Researched businesses without a verified pin remain searchable and have address-based Google Maps directions; no guessed coordinates are used.
+- Some business details may change. Confirm phone numbers, addresses and operating status with the business.
+- "Murambi Gardens" was not added as a separate entry because the exact business identity was unclear; 4th Garden Cafe is included at 2 Strathodia Avenue.
+- Internet access is required for map tiles, Leaflet and OpenStreetMap data.
