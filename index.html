@@ -1,118 +1,1062 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102a43">
-<title>Mutare Eats | Find food around Mutare</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#102b50">
+
+<title>Mutare Eats | Discover Great Food Around Mutare</title>
+
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-:root{--navy:#102a43;--blue:#176b87;--teal:#16a6a1;--orange:#ffb02e;--paper:#f4f8fb;--ink:#172b4d;--muted:#68788a;--line:#e4ebf1}
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
-body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column}
-header{z-index:600;background:linear-gradient(120deg,#102a43,#176b87 65%,#16a6a1);color:white;padding:12px 16px 14px;box-shadow:0 5px 20px #102a4330}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.25rem;letter-spacing:-.5px}.logo{height:42px;width:42px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px #0002}.tag{font-size:.72rem;font-weight:500;color:#d8edf1;letter-spacing:0}
-.actions{display:flex;gap:7px}.btn{border:0;border-radius:12px;padding:10px 13px;font:700 .82rem inherit;cursor:pointer}.white{background:#fff;color:var(--navy)}.glass{background:#ffffff20;color:white;border:1px solid #ffffff55}
-.searchwrap{margin:12px auto 0;max-width:900px;display:flex;gap:8px}.searchwrap input{min-width:0;flex:1;border:0;border-radius:14px;padding:13px 15px;font:500 .94rem inherit;outline:none;box-shadow:0 4px 14px #071b2c25}.searchwrap button{background:var(--orange);color:#332300;border:0;border-radius:14px;padding:0 17px;font-weight:850}
-#map{flex:1;min-height:180px;width:100%;z-index:1;background:#dce8e7}
-.map-overlay{position:absolute;z-index:450;top:145px;left:12px;right:12px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}.map-pill{pointer-events:auto;background:#fff;border:1px solid #e8edf2;border-radius:999px;padding:8px 12px;box-shadow:0 5px 18px #102a4320;font-size:.74rem;font-weight:750;color:#345}.map-pill b{color:var(--teal)}
-.fab{position:absolute;z-index:500;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));border:0;border-radius:50px;background:var(--navy);color:white;padding:13px 17px;font-weight:850;box-shadow:0 8px 24px #102a4350;display:flex;align-items:center;gap:8px;cursor:pointer}
-.drawer{position:absolute;z-index:700;left:0;right:0;bottom:0;background:#fff;border-radius:23px 23px 0 0;box-shadow:0 -10px 35px #102a4330;max-height:78dvh;transform:translateY(calc(100% - 88px));transition:transform .28s ease;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-.drawer.open{transform:translateY(0)}.drawer-handle{padding:10px 16px 8px;cursor:pointer;flex-shrink:0}.handle{width:42px;height:5px;border-radius:9px;background:#cbd5df;margin:0 auto 9px}.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.drawer-head h2{font-size:1.05rem;margin:0}.drawer-head p{font-size:.72rem;color:var(--muted);margin:3px 0 0}.close{border:0;background:#edf3f6;border-radius:50%;height:34px;width:34px;font-size:18px}
-.tabs{display:flex;gap:7px;padding:0 15px 10px;overflow:auto;flex-shrink:0}.tab{white-space:nowrap;border:1px solid var(--line);background:#f7fafc;color:#40536a;border-radius:999px;padding:8px 12px;font-weight:750;font-size:.76rem}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
-.status{padding:0 16px 8px;font-size:.74rem;color:var(--muted);flex-shrink:0}.results{overflow:auto;padding:0 12px 16px;overscroll-behavior:contain}.place{display:flex;gap:11px;padding:12px 9px;border-top:1px solid #eef2f5;align-items:flex-start}.placeicon{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#fff3d9;display:grid;place-items:center;font-size:21px}.body{min-width:0;flex:1}.body h3{font-size:.91rem;margin:1px 0 4px}.meta{font-size:.74rem;color:var(--muted);line-height:1.4}.tagpill{display:inline-block;margin-top:5px;background:#eaf7f5;color:#147b76;border-radius:999px;padding:3px 7px;font-size:.65rem;font-weight:800}.place-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}.mini{border:0;background:#edf4f7;color:var(--navy);border-radius:9px;padding:7px 9px;font-weight:750;font-size:.7rem;text-decoration:none}.mini.primary{background:#fff0d0;color:#704700}.empty{padding:20px 8px;color:var(--muted);font-size:.85rem;line-height:1.5}
-.leaflet-popup-content-wrapper{border-radius:14px}.leaflet-popup-content{font-family:inherit;line-height:1.45}.pin{width:36px;height:36px;border-radius:13px;background:#fff;border:2px solid #fff;box-shadow:0 3px 12px #102a4350;display:grid;place-items:center;font-size:19px}
-.legend{position:absolute;z-index:450;left:12px;bottom:24px;background:#ffffffed;padding:8px 10px;border-radius:12px;box-shadow:0 3px 14px #102a4320;font-size:.67rem;color:#516174;pointer-events:none}
-@media(min-width:850px){.app{max-width:1500px;margin:auto;height:100dvh;box-shadow:0 0 40px #102a4318}header{padding-left:24px;padding-right:24px}.drawer{left:auto;right:18px;bottom:18px;width:390px;max-height:72dvh;border-radius:22px;transform:translateY(calc(100% - 88px))}.drawer.open{transform:translateY(0)}.fab{right:430px;bottom:28px}.map-overlay{top:145px;left:24px;right:24px}}
-@media(max-width:480px){header{padding:10px 12px 12px}.brand{font-size:1.1rem}.logo{height:38px;width:38px}.actions .btn{padding:9px 10px;font-size:.72rem}.searchwrap{margin-top:10px}.searchwrap input{padding:12px}.map-overlay{top:137px}.legend{bottom:24px}}
+:root {
+  --navy:#102b50;
+  --blue:#176b87;
+  --orange:#ed781c;
+  --paper:#f5f7fa;
+  --ink:#172b4d;
+  --muted:#69788a;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html,body {
+  height:100%;
+  width:100%;
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--ink);
+}
+
+body {
+  overflow:hidden;
+}
+
+.app {
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* HEADER */
+
+header {
+  flex-shrink:0;
+  background:var(--navy);
+  color:white;
+  padding:14px 16px;
+  box-shadow:0 3px 12px #0002;
+  z-index:500;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+.logo {
+  width:42px;
+  height:42px;
+  background:white;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-size:25px;
+  box-shadow:0 3px 7px #0003;
+}
+
+.brand strong {
+  display:block;
+  font-size:22px;
+  font-weight:900;
+}
+
+.brand small {
+  display:block;
+  color:#d5e4f2;
+  font-size:12px;
+  margin-top:3px;
+}
+
+.searchwrap {
+  display:flex;
+  gap:8px;
+  margin-top:13px;
+}
+
+.searchwrap input {
+  flex:1;
+  min-width:0;
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  outline:none;
+  font-size:14px;
+  background:white;
+}
+
+.searchwrap button {
+  border:0;
+  border-radius:12px;
+  background:var(--orange);
+  color:white;
+  padding:0 17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* NEIGHBOURHOODS */
+
+.neighbourhoods {
+  display:flex;
+  flex-shrink:0;
+  gap:8px;
+  padding:12px;
+  overflow-x:auto;
+  background:white;
+  scrollbar-width:none;
+}
+
+.neighbourhoods::-webkit-scrollbar,
+.food-categories::-webkit-scrollbar {
+  display:none;
+}
+
+.area {
+  white-space:nowrap;
+  border:1px solid #e0e5ec;
+  background:white;
+  border-radius:25px;
+  padding:9px 15px;
+  font-size:12px;
+  font-weight:bold;
+  color:#34465a;
+  cursor:pointer;
+}
+
+.area.active {
+  background:var(--navy);
+  color:white;
+}
+
+/* FOOD CATEGORIES */
+
+.food-categories {
+  display:flex;
+  flex-shrink:0;
+  gap:23px;
+  padding:12px 17px 15px;
+  background:white;
+  overflow-x:auto;
+  align-items:center;
+  scrollbar-width:none;
+}
+
+.food-category {
+  min-width:55px;
+  border:0;
+  background:transparent;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+  color:#263746;
+}
+
+.food-category span {
+  font-size:34px;
+  filter:drop-shadow(2px 4px 3px #0003);
+  transition:transform .2s;
+}
+
+.food-category:active span {
+  transform:scale(1.2);
+}
+
+.food-category small {
+  font-size:11px;
+  font-weight:bold;
+}
+
+.food-category.active span {
+  transform:scale(1.12);
+}
+
+/* MAP */
+
+#map {
+  flex:1;
+  min-height:150px;
+  width:100%;
+  background:#dce8e7;
+  z-index:1;
+}
+
+.map-info {
+  position:absolute;
+  z-index:400;
+  top:10px;
+  left:10px;
+  background:white;
+  border-radius:20px;
+  padding:8px 12px;
+  font-size:11px;
+  font-weight:bold;
+  box-shadow:0 3px 10px #0002;
+}
+
+/* GLOSSY 3D MARKERS */
+
+.pin {
+  width:43px;
+  height:43px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  border:2px solid white;
+  background:linear-gradient(145deg,#ffffff,#dce8f0);
+  box-shadow:
+    inset 2px 3px 5px #ffffff,
+    inset -3px -4px 7px #0002,
+    0 5px 10px #102a4360;
+  position:relative;
+}
+
+.pin:before {
+  content:"";
+  position:absolute;
+  top:4px;
+  left:7px;
+  width:15px;
+  height:7px;
+  border-radius:50%;
+  background:#ffffffbb;
+  transform:rotate(-35deg);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius:14px;
+}
+
+/* BOTTOM POP-UP DRAWER */
+
+.drawer {
+  position:absolute;
+  z-index:700;
+  left:0;
+  right:0;
+  bottom:0;
+  background:white;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -8px 30px #102a4330;
+  max-height:78dvh;
+  display:flex;
+  flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
+  transform:translateY(calc(100% - 92px));
+  transition:transform .3s ease;
+}
+
+.drawer.open {
+  transform:translateY(0);
+}
+
+.drawer-handle {
+  padding:12px 16px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.handle {
+  width:43px;
+  height:5px;
+  background:#ccd5dd;
+  border-radius:10px;
+  margin:0 auto 12px;
+}
+
+.drawer-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.drawer-head h2 {
+  font-size:20px;
+  margin:0;
+}
+
+.drawer-head p {
+  font-size:11px;
+  color:var(--muted);
+  margin:4px 0 0;
+}
+
+.close {
+  border:0;
+  border-radius:50%;
+  width:35px;
+  height:35px;
+  font-size:20px;
+  background:#edf1f5;
+  cursor:pointer;
+}
+
+.status {
+  padding:0 15px 9px;
+  font-size:11px;
+  color:var(--muted);
+  flex-shrink:0;
+}
+
+.results {
+  overflow-y:auto;
+  padding:0 12px 25px;
+}
+
+.place {
+  display:flex;
+  gap:11px;
+  padding:12px 8px;
+  border-top:1px solid #edf1f4;
+}
+
+.placeicon {
+  width:45px;
+  height:45px;
+  flex-shrink:0;
+  border-radius:15px;
+  background:linear-gradient(145deg,#fff,#e8eef4);
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  box-shadow:inset 2px 2px 5px white,3px 4px 8px #0002;
+}
+
+.body {
+  flex:1;
+  min-width:0;
+}
+
+.body h3 {
+  font-size:14px;
+  margin:2px 0 5px;
+}
+
+.meta {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.tagpill {
+  display:inline-block;
+  margin-top:5px;
+  background:#eaf7f5;
+  color:#147b76;
+  border-radius:20px;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:bold;
+}
+
+.tagpill.approx {
+  background:#fff2d9;
+  color:#865400;
+}
+
+.place-actions {
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+
+.mini {
+  border:0;
+  background:#edf4f7;
+  color:var(--navy);
+  border-radius:8px;
+  padding:7px 9px;
+  font-weight:bold;
+  font-size:11px;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+.mini.primary {
+  background:#fff0d0;
+  color:#704700;
+}
+
+@media(min-width:850px) {
+  .drawer {
+    left:auto;
+    right:18px;
+    bottom:18px;
+    width:400px;
+    max-height:75dvh;
+    border-radius:22px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
 <header>
- <div class="top">
-  <div class="brand"><span class="logo">🍽️</span><span>Mutare Eats<div class="tag">Discover great food around Mutare</div></span></div>
-  <div class="actions"><button class="btn glass" id="nearBtn">◎ Near me</button><button class="btn white" id="refreshBtn">↻ Refresh</button></div>
- </div>
- <div class="searchwrap"><input id="search" type="search" placeholder="Search food, outlet or neighbourhood…" aria-label="Search food outlets"><button id="searchBtn">Find</button></div>
+  <div class="brand">
+    <span class="logo">🍽️</span>
+    <div>
+      <strong>Mutare Eats</strong>
+      <small>Discover great food around Mutare</small>
+    </div>
+  </div>
+
+  <div class="searchwrap">
+    <input id="search" type="search"
+      placeholder="Search food, outlet or neighbourhood">
+    <button id="searchBtn">Find</button>
+  </div>
 </header>
-<div id="map" aria-label="Interactive map of food outlets around Mutare"></div>
-<div class="map-overlay"><div class="map-pill">📍 <b id="mapCount">Loading map…</b></div><div class="map-pill">Mutare, Zimbabwe</div></div>
-<div class="legend">🍽️ Restaurants　🍔 Takeaways　☕ Cafés　🥩 Butcheries</div>
-<button class="fab" id="openDrawer">☰ Explore food places <span id="fabCount">…</span></button>
-<section class="drawer" id="drawer" aria-label="Food places drawer">
- <div class="drawer-handle" id="drawerHandle">
-  <div class="handle"></div><div class="drawer-head"><div><h2>Explore Mutare Eats</h2><p>Choose a category or find a place nearby</p></div><button class="close" id="closeDrawer" aria-label="Close drawer">⌄</button></div>
- </div>
- <div class="tabs" id="filters">
-  <button class="tab active" data-cat="all">All places</button><button class="tab" data-cat="restaurant">Restaurants</button><button class="tab" data-cat="fast_food">Takeaways</button><button class="tab" data-cat="cafe">Cafés</button><button class="tab" data-cat="bakery">Bakeries</button><button class="tab" data-cat="butcher">Butcheries</button><button class="tab" data-cat="supermarket">Groceries</button>
- </div>
- <div class="status" id="status" role="status">Loading mapped listings and researched outlets…</div>
- <div class="results" id="results"><div class="empty">Preparing the Mutare Eats directory…</div></div>
-</section>
+
+<div class="neighbourhoods" id="areaBar">
+  <button class="area active" data-area="all">All Mutare</button>
+  <button class="area" data-area="CBD">CBD</button>
+  <button class="area" data-area="Sakubva">Sakubva</button>
+  <button class="area" data-area="Dangamvura">Dangamvura</button>
+  <button class="area" data-area="Chikanga">Chikanga</button>
+  <button class="area" data-area="Hobhouse">Hobhouse</button>
+  <button class="area" data-area="Vumba">Vumba</button>
+  <button class="area" data-area="Morningside">Morningside</button>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<div class="food-categories" id="categoryBar">
+  <button class="food-category active" data-cat="all">
+    <span>🍲</span>
+    <small>Sadza</small>
+  </button>
+
+  <button class="food-category" data-cat="fast_food">
+    <span>🍔</span>
+    <small>Fast Food</small>
+  </button>
+
+  <button class="food-category" data-cat="cafe">
+    <span>☕</span>
+    <small>Cafe</small>
+  </button>
+
+  <button class="food-category" data-cat="bakery">
+    <span>🥐</span>
+    <small>Bakery</small>
+  </button>
+
+  <button class="food-category" data-cat="butcher">
+    <span>🥩</span>
+    <small>Butchery</small>
+  </button>
+</div>
+
+<div id="map"></div>
+
+<div class="drawer" id="drawer">
+
+  <div class="drawer-handle" id="drawerHandle">
+    <div class="handle"></div>
+
+    <div class="drawer-head">
+      <div>
+        <h2>Explore Mutare Eats</h2>
+        <p>Discover food outlets around you</p>
+      </div>
+
+      <button class="close" id="closeDrawer">⌄</button>
+    </div>
+  </div>
+
+  <div class="status" id="status">
+    Loading food outlets...
+  </div>
+
+  <div class="results" id="results"></div>
+
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-const MUTARE=[-18.9707,32.6709],RADIUS=25000;
-const map=L.map('map',{zoomControl:false}).setView(MUTARE,13);
-L.control.zoom({position:'topright'}).addTo(map);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+
+/* MAP CONFIGURATION */
+
+const MUTARE=[-18.9707,32.6709];
+const RADIUS=25000;
+
+const map=L.map('map',{
+  zoomControl:false
+}).setView(MUTARE,13);
+
+L.control.zoom({
+  position:'topleft'
+}).addTo(map);
+
+L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom:19,
+    attribution:'© OpenStreetMap contributors'
+  }
+).addTo(map);
+
 const markers=L.layerGroup().addTo(map);
+
 const $=id=>document.getElementById(id);
-const icons={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',bakery:'🥐',butcher:'🥩',supermarket:'🛒',food_court:'🍴',shop:'🏪'};
-const categoryLabel={restaurant:'Restaurant',fast_food:'Takeaway / fast food',cafe:'Café',bakery:'Bakery',butcher:'Butchery',supermarket:'Grocery / supermarket',food_court:'Food court',shop:'Food shop'};
+
+/* FOOD ICONS */
+
+const icons={
+  restaurant:'🍽️',
+  fast_food:'🍔',
+  cafe:'☕',
+  bakery:'🥐',
+  butcher:'🥩',
+  supermarket:'🛒',
+  food_court:'🍴',
+  shop:'🏪'
+};
+
+const labels={
+  restaurant:'Restaurant',
+  fast_food:'Fast Food / Takeaway',
+  cafe:'Cafe',
+  bakery:'Bakery',
+  butcher:'Butchery',
+  supermarket:'Grocery / Supermarket',
+  food_court:'Food Court',
+  shop:'Food Shop'
+};
+
+/* RESEARCHED FOOD DIRECTORY */
+
 const researched=[
-{name:"Portuguese Club",cat:"restaurant",address:"5 Hosgood Avenue, Utopia, Mutare",area:"Utopia",source:"Public directory listing"},
-{name:"Mimach Restaurant",cat:"restaurant",address:"66/68 Second Street, Mutare",area:"City Centre",phone:"+263 77 199 0994",source:"Public directory listing"},
-{name:"Café Alana",cat:"cafe",address:"10 Taylor Avenue, Morningside, Mutare",area:"Morningside",phone:"+263 77 162 4348",source:"Public directory listing"},
-{name:"Sabi Star",cat:"restaurant",address:"A3 near Christmas Pass, Mutare",area:"Christmas Pass",source:"Public directory listing"},
-{name:"4th Garden Café",cat:"cafe",address:"2 Strathodia Avenue, Murambi, Mutare",area:"Murambi",phone:"+263 78 433 9060",source:"Public directory listing"},
-{name:"Café Retreat",cat:"cafe",address:"8B Gukurahundi Avenue, Murambi, Mutare",area:"Murambi",phone:"+263 20 202 7154",source:"Public directory listing"},
-{name:"Nando’s Mutare",cat:"fast_food",address:"32 Second Avenue, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Chicken Inn – Aerodrome",cat:"fast_food",address:"Corner Aerodrome Road and A3, Mutare",area:"Utopia",phone:"+263 73 120 0818",source:"Public directory listing"},
-{name:"Chicken Inn – Sakubva",cat:"fast_food",address:"Long Distance Bus Terminus, 75 Chimanimani Road, Mutare",area:"Sakubva",phone:"+263 73 120 0817",source:"Public directory listing"},
-{name:"Shakespoon",cat:"restaurant",address:"Trade Centre Food Court, First Street, Target Area, Mutare",area:"Target Area",phone:"+263 77 822 2340",source:"Public directory listing"},
-{name:"The Meat Shop",cat:"butcher",address:"74 Second Street, Mutare",area:"City Centre",phone:"+263 77 548 6116",source:"Public directory listing"},
-{name:"Franco Foods",cat:"restaurant",address:"97 Fourth Street, Mutare",area:"City Centre",phone:"+263 77 420 0572",source:"Public directory listing"},
-{name:"The Dock Restaurant",cat:"restaurant",address:"149 Third Street, Mutare",area:"City Centre",phone:"+263 77 323 3609",source:"Public directory listing"},
-{name:"Sizzlers Fast Foods",cat:"fast_food",address:"Herbert Chitepo Street, Mutare CBD",area:"City Centre",source:"Public directory listing"},
-{name:"Streetwise Meats",cat:"butcher",address:"69 Herbert Chitepo Street, Mutare",area:"City Centre",phone:"+263 77 818 3217",source:"Public directory listing"},
-{name:"Texas Meats",cat:"butcher",address:"64 Herbert Chitepo Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Highbury Butchery",cat:"butcher",address:"Puma Service Station, corner Fourth Street and C Avenue, Mutare",area:"City Centre",phone:"+263 77 791 1046",source:"Public directory listing"},
-{name:"Pennywise Butchery",cat:"butcher",address:"Sakubva Musika, A9, Mutare",area:"Sakubva",phone:"+263 20 202 1544",source:"Public directory listing"},
-{name:"Cakesmith’s Confections",cat:"bakery",address:"Second Street, Mutare",area:"City Centre",phone:"+263 77 251 4476",source:"Public directory listing"},
-{name:"SPAR Mutare",cat:"supermarket",address:"73 Herbert Chitepo Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Zimbo’s Café",cat:"cafe",address:"29 First Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Tony’s Coffee Shop",cat:"cafe",address:"24 km, Bvumba Road, Mutare",area:"Bvumba Road",source:"Public directory listing"},
-{name:"Annalie’s Café / Restaurant",cat:"cafe",address:"111 Second Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Bolima Family Restaurant",cat:"restaurant",address:"8 Aerodrome Road, Mutare",area:"Utopia",source:"Public directory listing"},
-{name:"Halal House",cat:"fast_food",address:"Shop 2, Belmont Building, 93 Herbert Chitepo Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Bistro Grill n Wash",cat:"restaurant",address:"71 First Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Fourth Street Café",cat:"cafe",address:"100 Fourth Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"MI CASA",cat:"restaurant",address:"62 Fourth Street, Mutare",area:"City Centre",source:"Public directory listing"},
-{name:"Padandaro Restaurant",cat:"restaurant",address:"61 Fourth Street, Mutare",area:"City Centre",source:"Public directory listing"}
+
+{name:"Portuguese Club",cat:"restaurant",address:"5 Hosgood Avenue"},
+{name:"Mimach Restaurant",cat:"restaurant",address:"66/68 Second Street"},
+{name:"Café Alana",cat:"cafe",address:"10 Taylor Avenue, Morningside"},
+{name:"Sabi Star",cat:"restaurant",address:"A3 near Christmas Pass"},
+{name:"4th Garden Café",cat:"cafe",address:"2 Strathodia Avenue, Murambi"},
+{name:"Café Retreat",cat:"cafe",address:"8B Gukurahundi Avenue"},
+{name:"Nando's Mutare",cat:"fast_food",address:"32 Second Avenue"},
+{name:"Chicken Inn Aerodrome",cat:"fast_food",address:"Aerodrome Road"},
+{name:"Chicken Inn Sakubva",cat:"fast_food",address:"75 Chimanimani Road, Sakubva"},
+{name:"Shakespoon",cat:"restaurant",address:"First Street, Target Area"},
+{name:"The Meat Shop",cat:"butcher",address:"74 Second Street"},
+{name:"Franco Foods",cat:"restaurant",address:"97 Fourth Street"},
+{name:"The Dock Restaurant",cat:"restaurant",address:"149 Third Street"},
+{name:"Sizzlers Fast Foods",cat:"fast_food",address:"Herbert Chitepo Street"},
+{name:"Streetwise Meats",cat:"butcher",address:"69 Herbert Chitepo Street"},
+{name:"Texas Meats",cat:"butcher",address:"64 Herbert Chitepo Street"},
+{name:"Highbury Butchery",cat:"butcher",address:"Mutare"},
+{name:"Pennywise Butchery",cat:"butcher",address:"Sakubva Musika, Sakubva"},
+{name:"Cakesmith's Confections",cat:"bakery",address:"Second Street"},
+{name:"SPAR Mutare",cat:"supermarket",address:"73 Herbert Chitepo Street"},
+{name:"Zimbo's Café",cat:"cafe",address:"29 First Street"},
+{name:"Tony's Coffee Shop",cat:"cafe",address:"Bvumba Road"},
+{name:"Annalie's Café",cat:"cafe",address:"111 Second Street"},
+{name:"Bolima Family Restaurant",cat:"restaurant",address:"8 Aerodrome Road"},
+{name:"Halal House",cat:"fast_food",address:"93 Herbert Chitepo Street"},
+{name:"Bistro Grill n Wash",cat:"restaurant",address:"71 First Street"},
+{name:"Fourth Street Café",cat:"cafe",address:"100 Fourth Street"},
+{name:"MI CASA",cat:"restaurant",address:"62 Fourth Street"},
+{name:"Padandaro Restaurant",cat:"restaurant",address:"61 Fourth Street"},
+{name:"Vumba Restaurant",cat:"restaurant",address:"9 Shangani Avenue"},
+{name:"Nandi's Burger Bar",cat:"fast_food",address:"Mutare Target Area"},
+{name:"Silver Platter",cat:"restaurant",address:"4 Bauhinia Avenue"},
+{name:"Asian Basket",cat:"restaurant",address:"5 Hosgood Avenue"},
+{name:"Jade Garden",cat:"restaurant",address:"309 Aerodrome Road"},
+{name:"La Ola Nest",cat:"restaurant",address:"68 Fourth Street"},
+{name:"Green Coucal",cat:"restaurant",address:"111 Second Street"},
+{name:"Hungry Bear",cat:"restaurant",address:"Josiah Tongogara Road"},
+{name:"Skyview City Restaurant",cat:"restaurant",address:"103 Herbert Chitepo Street"},
+{name:"Kapoto Restaurant",cat:"restaurant",address:"Vintcent Avenue"},
+{name:"Oceanside Restaurant & Bar",cat:"restaurant",address:"Nyakamete"},
+{name:"Hotplate Grillhouse",cat:"restaurant",address:"Target Area"},
+{name:"Pizza Pavilion n Grill",cat:"restaurant",address:"5 Hosgood Avenue"},
+{name:"Cavery Restaurant",cat:"restaurant",address:"Simon Mazorodze Road"},
+{name:"Colcom",cat:"supermarket",address:"22 Simon Mazorodze Road"},
+{name:"OK Mutare",cat:"supermarket",address:"Target Area"},
+{name:"TM Pick n Pay",cat:"supermarket",address:"B Avenue"},
+{name:"Molus Meats",cat:"butcher",address:"Tembwe Street"},
+{name:"Wasu Meats",cat:"butcher",address:"Mutare"},
+{name:"Amazing Cakes Mutare",cat:"bakery",address:"2 Hawker Avenue, Yeovil"},
+{name:"Bran De Youne's Bakery World",cat:"bakery",address:"7 Huxley Close"},
+{name:"Boss Rue's Cake Factory",cat:"bakery",address:"Mutare"},
+{name:"Bakers Inn Sakunda",cat:"bakery",address:"Sakunda, Mutare"},
+{name:"Bakers Inn Herbert Chitepo",cat:"bakery",address:"Herbert Chitepo Street"},
+{name:"Choppies",cat:"supermarket",address:"Mutare"},
+{name:"Panmart",cat:"supermarket",address:"Mutare"},
+{name:"Food Mart Restaurant",cat:"restaurant",address:"Second Street"},
+{name:"Westwood Café",cat:"cafe",address:"16 Jeffreys, Morningside"},
+{name:"Karen's Kitchen",cat:"restaurant",address:"68 Fourth Street"},
+{name:"Burger Bar Mutare",cat:"fast_food",address:"46 Second Street"},
+{name:"Eat 'n' Lick",cat:"fast_food",address:"Mutare"},
+{name:"Creamy Inn",cat:"fast_food",address:"71 Herbert Chitepo Street"},
+{name:"Pizza Inn",cat:"fast_food",address:"70 Herbert Chitepo Street"},
+{name:"Apache Spur",cat:"restaurant",address:"Holiday Inn, Aerodrome Road"},
+{name:"Meikles Pub & Grill",cat:"restaurant",address:"Mutare"},
+{name:"Mutare Sports Club Restaurant",cat:"restaurant",address:"Mutare Sports Club"},
+{name:"Manica Barrels",cat:"restaurant",address:"88 Third Street"},
+{name:"Samanyang's Villa",cat:"restaurant",address:"Taylor Avenue"},
+{name:"Zvinoira",cat:"restaurant",address:"E Avenue"},
+{name:"Hotspring Restaurant",cat:"restaurant",address:"Aerodrome Road"},
+{name:"Fatso Food",cat:"fast_food",address:"73 Second Street"},
+{name:"Dock Restaurant",cat:"restaurant",address:"149 Third Street"}
+
 ];
-let places=[],active='all',userMarker=null;
-const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-function catFromTags(t={}){if(t.amenity==='cafe')return'cafe';if(t.amenity==='fast_food')return'fast_food';if(t.amenity==='restaurant')return'restaurant';if(t.shop==='bakery')return'bakery';if(t.shop==='butcher')return'butcher';if(t.shop==='supermarket')return'supermarket';return t.amenity==='food_court'?'food_court':'restaurant'}
-function nameFrom(p){return p.name||p.tags?.name||'Food business'}
-function addrFrom(t={}){return [t['addr:housenumber'],t['addr:street'],t['addr:suburb'],t['addr:city']||t['addr:town']].filter(Boolean).join(', ')}
-function addOsm(data){for(const el of data.elements||[]){let c=el.lat!=null?[el.lat,el.lon]:el.center?[el.center.lat,el.center.lon]:null;if(!c)continue;let t=el.tags||{},nm=t.name||t.brand;if(!nm)continue;let existing=places.find(x=>norm(x.name)===norm(nm));if(existing){existing.lat=c[0];existing.lon=c[1];existing.osm=true;existing.address=existing.address||addrFrom(t);continue}places.push({name:nm,cat:catFromTags(t),address:addrFrom(t),area:t['addr:suburb']||'',lat:c[0],lon:c[1],osm:true,phone:t.phone||t['contact:phone']||'',source:'OpenStreetMap'})}}
-function mergeCurated(){for(const item of researched){let found=places.find(p=>norm(p.name)===norm(item.name)||norm(p.name).includes(norm(item.name))||norm(item.name).includes(norm(p.name)));if(found){found.address=found.address||item.address;found.phone=found.phone||item.phone;found.area=found.area||item.area;found.cat=item.cat;found.researched=true;continue}places.push({...item,researched:true,lat:null,lon:null})}}
-function current(){let q=$('search').value.trim().toLowerCase();return places.filter(p=>(active==='all'||p.cat===active)&&(!q||[p.name,p.address,p.area,p.cat].join(' ').toLowerCase().includes(q)))}
-function markerIcon(cat){return L.divIcon({className:'',html:`<div class="pin">${icons[cat]||'🍴'}</div>`,iconSize:[36,36],iconAnchor:[18,18]})}
-function renderMarkers(){markers.clearLayers();places.forEach(p=>{if(p.lat==null||p.lon==null)return;let m=L.marker([p.lat,p.lon],{icon:markerIcon(p.cat)}).addTo(markers);m.bindPopup(`<b>${p.name}</b><br>${categoryLabel[p.cat]||'Food place'}<br><small>${p.address||'Address not listed'}</small>`);p.marker=m})}
-function render(){let arr=current();$('count');$('mapCount').textContent=places.filter(p=>p.lat!=null).length+' mapped pins';$('fabCount').textContent=arr.length;$('status').textContent=`${arr.length} places shown · ${arr.filter(p=>p.lat!=null).length} have verified map pins from OpenStreetMap; other researched listings are shown with address-based directions.`;$('results').innerHTML=arr.length?arr.map(p=>`<article class="place"><div class="placeicon">${icons[p.cat]||'🍴'}</div><div class="body"><h3>${p.name}</h3><div class="meta">${categoryLabel[p.cat]||'Food place'} · ${p.area||'Mutare'}<br>${p.address||'Address not listed'}</div><span class="tagpill">${p.lat!=null?'Map pin available':'Address listing · pin not yet verified'}</span><div class="place-actions">${p.lat!=null?`<button class="mini primary" data-focus="${places.indexOf(p)}">Show on map</button>`:''}<a class="mini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address+' Mutare Zimbabwe')}">Directions</a>${p.phone?`<a class="mini" href="tel:${p.phone.replace(/[^+\\d]/g,'')}">Call</a>`:''}</div></div></article>`).join(''):'<div class="empty">No matching places. Try another search or select All places.</div>';document.querySelectorAll('[data-focus]').forEach(b=>b.addEventListener('click',()=>{let p=places[Number(b.dataset.focus)];map.setView([p.lat,p.lon],17);p.marker?.openPopup()}))}
-async function load(){ $('status').textContent='Loading mapped food businesses around Mutare…';places=researched.map(x=>({...x}));mergeCurated();render();const query=`[out:json][timeout:35];(nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[amenity~"^(restaurant|fast_food|cafe|food_court|ice_cream|bar|pub|food_stall)$"];nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})[shop~"^(bakery|butcher|supermarket|convenience|deli|confectionery|greengrocer|seafood|beverages)$"];);out center tags;`;for(const url of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!r.ok)throw Error('Overpass '+r.status);addOsm(await r.json());break}catch(e){console.warn(e)}}renderMarkers();render();$('status').textContent=`Directory includes ${places.length} researched and mapped listings. Map pins appear only where coordinates are available from OpenStreetMap.`}
-$('filters').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('search').addEventListener('input',render);$('searchBtn').addEventListener('click',render);$('refreshBtn').addEventListener('click',load);
-function openDrawer(){ $('drawer').classList.add('open');$('openDrawer').style.display='none'}
-function closeDrawer(){ $('drawer').classList.remove('open');$('openDrawer').style.display='flex'}
-$('openDrawer').addEventListener('click',openDrawer);$('drawerHandle').addEventListener('click',()=>{if($('drawer').classList.contains('open'))closeDrawer();else openDrawer()});$('closeDrawer').addEventListener('click',e=>{e.stopPropagation();closeDrawer()});
-$('nearBtn').addEventListener('click',()=>{if(!navigator.geolocation){$('status').textContent='Location is not available in this browser.';return}navigator.geolocation.getCurrentPosition(pos=>{let c=[pos.coords.latitude,pos.coords.longitude];map.setView(c,15);if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#176b87',fillOpacity:1}).addTo(map).bindPopup('You are here');userMarker.openPopup()},()=>{$('status').textContent='Could not access your location. You can still explore Mutare.'})});
+
+/* APPLICATION STATE */
+
+let places=[];
+let active='all';
+let activeArea='all';
+
+/* HELPERS */
+
+function normal(s){
+  return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+
+function escapeHTML(s){
+  return String(s||'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+/* IDENTIFY FOOD CATEGORIES FROM OPENSTREETMAP */
+
+function categoryFromTags(t){
+
+  if(t.amenity==='cafe')return 'cafe';
+  if(t.amenity==='fast_food')return 'fast_food';
+  if(t.amenity==='restaurant')return 'restaurant';
+  if(t.amenity==='food_court')return 'food_court';
+
+  if(t.shop==='bakery')return 'bakery';
+  if(t.shop==='butcher')return 'butcher';
+
+  if(t.shop==='supermarket'||t.shop==='convenience'){
+    return 'supermarket';
+  }
+
+  return 'shop';
+}
+
+function addressFrom(t={}){
+  return [
+    t['addr:housenumber'],
+    t['addr:street'],
+    t['addr:suburb'],
+    t['addr:city']||t['addr:town']
+  ].filter(Boolean).join(', ');
+}
+
+/* ADD OPENSTREETMAP LOCATIONS */
+
+function addOsm(data){
+
+  for(const el of data.elements||[]){
+
+    const coords=el.lat!=null
+      ?[el.lat,el.lon]
+      :el.center
+        ?[el.center.lat,el.center.lon]
+        :null;
+
+    if(!coords)continue;
+
+    const t=el.tags||{};
+    const name=t.name||t.brand;
+
+    if(!name)continue;
+
+    const found=places.find(
+      p=>normal(p.name)===normal(name)
+    );
+
+    if(found){
+
+      found.lat=coords[0];
+      found.lon=coords[1];
+      found.osm=true;
+      found.address=found.address||addressFrom(t);
+      found.phone=found.phone||t.phone||t['contact:phone']||'';
+
+    }else{
+
+      places.push({
+        name:name,
+        cat:categoryFromTags(t),
+        address:addressFrom(t),
+        area:t['addr:suburb']||'',
+        lat:coords[0],
+        lon:coords[1],
+        osm:true,
+        phone:t.phone||t['contact:phone']||''
+      });
+
+    }
+  }
+}
+
+/* ADD RESEARCHED BUSINESSES WITHOUT INVENTING COORDINATES */
+
+function mergeCurated(){
+
+  for(const item of researched){
+
+    const found=places.find(
+      p=>normal(p.name)===normal(item.name)
+    );
+
+    if(found){
+      found.address=found.address||item.address;
+      found.researched=true;
+    }else{
+      places.push({
+        ...item,
+        lat:null,
+        lon:null,
+        researched:true
+      });
+    }
+  }
+}
+
+/* CREATE 3D MARKERS */
+
+function iconFor(cat){
+
+  return L.divIcon({
+    className:'',
+    html:`<div class="pin">${icons[cat]||'🍴'}</div>`,
+    iconSize:[43,43],
+    iconAnchor:[21,21]
+  });
+}
+
+/* FILTER DIRECTORY */
+
+function currentPlaces(){
+
+  const q=$('search').value.trim().toLowerCase();
+
+  return places.filter(p=>{
+
+    const matchesCategory=
+      active==='all'||p.cat===active;
+
+    const locationText=[
+      p.area,
+      p.address,
+      p.name
+    ].join(' ').toLowerCase();
+
+    const matchesArea=
+      activeArea==='all'||
+      locationText.includes(activeArea.toLowerCase());
+
+    const matchesSearch=
+      !q||[
+        p.name,
+        p.address,
+        p.area,
+        p.cat
+      ].join(' ').toLowerCase().includes(q);
+
+    return matchesCategory&&matchesArea&&matchesSearch;
+  });
+}
+
+/* DRAW MAP MARKERS */
+
+function renderMarkers(){
+
+  markers.clearLayers();
+
+  currentPlaces().forEach(p=>{
+
+    if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){
+      return;
+    }
+
+    const marker=L.marker(
+      [p.lat,p.lon],
+      {icon:iconFor(p.cat)}
+    ).addTo(markers);
+
+    marker.bindPopup(`
+      <b>${escapeHTML(p.name)}</b><br>
+      ${escapeHTML(labels[p.cat]||'Food place')}<br>
+      <small>${escapeHTML(p.address||'Address not listed')}</small>
+    `);
+
+    p.marker=marker;
+  });
+}
+
+/* DRAW OUTLET LIST */
+
+function render(){
+
+  const arr=currentPlaces();
+
+  const mapped=places.filter(
+    p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)
+  ).length;
+
+  const visibleMapped=arr.filter(
+    p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)
+  ).length;
+
+  $('status').textContent=
+    `${arr.length} food listings · ${visibleMapped} shown on map · ${mapped} total mapped`;
+
+  $('results').innerHTML=arr.length
+    ?arr.map(p=>{
+
+      const i=places.indexOf(p);
+      const pinned=Number.isFinite(p.lat)&&Number.isFinite(p.lon);
+
+      return `
+        <article class="place">
+
+          <div class="placeicon">
+            ${icons[p.cat]||'🍴'}
+          </div>
+
+          <div class="body">
+
+            <h3>${escapeHTML(p.name)}</h3>
+
+            <div class="meta">
+              ${escapeHTML(labels[p.cat]||'Food place')}<br>
+              ${escapeHTML(p.address||'Address not listed')}
+            </div>
+
+            <span class="tagpill ${pinned?'':'approx'}">
+              ${pinned
+                ?'OpenStreetMap location available'
+                :'Location needs confirmation · not pinned'}
+            </span>
+
+            <div class="place-actions">
+
+              ${pinned
+                ?`<button class="mini primary" data-focus="${i}">Show on map</button>`
+                :''}
+
+              <a class="mini"
+                target="_blank"
+                rel="noopener"
+                href="https://www.openstreetmap.org/search?query=${encodeURIComponent(p.name+' '+p.address+' Mutare Zimbabwe')}">
+                Find location
+              </a>
+
+              ${p.phone
+                ?`<a class="mini" href="tel:${encodeURIComponent(p.phone)}">Call</a>`
+                :''}
+
+            </div>
+
+          </div>
+        </article>
+      `;
+    }).join('')
+    :'<div class="place">No matching food outlets found.</div>';
+
+  document.querySelectorAll('[data-focus]').forEach(button=>{
+
+    button.addEventListener('click',()=>{
+
+      const p=places[Number(button.dataset.focus)];
+
+      if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){
+        return;
+      }
+
+      closeDrawer();
+
+      map.setView([p.lat,p.lon],17);
+
+      if(p.marker){
+        p.marker.openPopup();
+      }
+    });
+  });
+
+  renderMarkers();
+}
+
+/* LOAD FOOD OUTLETS FROM OPENSTREETMAP */
+
+async function load(){
+
+  $('status').textContent='Loading Mutare food outlets...';
+
+  places=[];
+
+  mergeCurated();
+  render();
+
+  const query=`
+    [out:json][timeout:35];
+    (
+      nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})
+        [amenity~"^(restaurant|fast_food|cafe|food_court|ice_cream|food_stall)$"];
+
+      nwr(around:${RADIUS},${MUTARE[0]},${MUTARE[1]})
+        [shop~"^(bakery|butcher|supermarket|convenience|deli|confectionery|greengrocer|seafood)$"];
+    );
+    out center tags;
+  `;
+
+  let loaded=false;
+
+  const endpoints=[
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+
+  for(const endpoint of endpoints){
+
+    try{
+
+      const response=await fetch(endpoint,{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'
+        },
+        body:'data='+encodeURIComponent(query)
+      });
+
+      if(!response.ok){
+        throw new Error('Map data unavailable');
+      }
+
+      const data=await response.json();
+
+      addOsm(data);
+
+      loaded=true;
+      break;
+
+    }catch(error){
+
+      console.warn('OpenStreetMap source unavailable:',error);
+
+    }
+  }
+
+  render();
+
+  if(loaded){
+
+    $('status').textContent=
+      `${places.length} food directory listings. Locations with coordinates are pinned.`;
+
+  }else{
+
+    $('status').textContent=
+      'Directory loaded. Live map data unavailable. Check your internet connection and refresh.';
+  }
+}
+
+/* CATEGORY BUTTONS */
+
+$('categoryBar').addEventListener('click',e=>{
+
+  const button=e.target.closest('[data-cat]');
+
+  if(!button)return;
+
+  active=button.dataset.cat;
+
+  document.querySelectorAll('.food-category').forEach(x=>{
+    x.classList.toggle('active',x===button);
+  });
+
+  render();
+});
+
+/* NEIGHBOURHOOD BUTTONS */
+
+$('areaBar').addEventListener('click',e=>{
+
+  const button=e.target.closest('[data-area]');
+
+  if(!button)return;
+
+  activeArea=button.dataset.area;
+
+  document.querySelectorAll('.area').forEach(x=>{
+    x.classList.toggle('active',x===button);
+  });
+
+  render();
+});
+
+/* SEARCH */
+
+$('search').addEventListener('input',render);
+$('searchBtn').addEventListener('click',render);
+
+/* BOTTOM DRAWER */
+
+function openDrawer(){
+  $('drawer').classList.add('open');
+}
+
+function closeDrawer(){
+  $('drawer').classList.remove('open');
+}
+
+$('drawerHandle').addEventListener('click',()=>{
+
+  if($('drawer').classList.contains('open')){
+    closeDrawer();
+  }else{
+    openDrawer();
+  }
+});
+
+$('closeDrawer').addEventListener('click',e=>{
+  e.stopPropagation();
+  closeDrawer();
+});
+
+/* INITIAL LOAD */
+
 load();
+
 </script>
 </body>
 </html>
