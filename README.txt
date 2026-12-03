@@ -1,15 +1,19 @@
-MUTARE EATS UPDATE
+MUTARE EATS — DIRECTORY & LOCATION AUDIT UPDATE
 
-Upload index.html to the root of your existing GitHub repository and replace the old index.html.
-Keep your existing manifest.webmanifest, sw.js, and icon.svg files.
+This replacement index.html expands the directory with additional restaurants, cafés, hotels, lodges, guest houses and B&Bs.
 
-Changes:
-- Adds a visible inDrive shortcut in the top header (opens the official inDrive website).
-- Adds Call buttons and WhatsApp/Order on WhatsApp buttons for outlets with numbers in the contact list.
-- Uses the exact agreed WhatsApp order message.
-- Preserves the Mutare Eats map, outlet drawer, categories, search, location button, OSM discovery and address geocoding.
+IMPORTANT LOCATION POLICY
+- Existing coordinate pins are retained only where coordinates were already present in the source.
+- New listings without confirmed coordinates are searchable but are NOT given guessed pins.
+- OpenStreetMap features are added only when the map record supplies its own coordinates.
+- No business-name geocoding is used, to avoid placing pins at unrelated or biased nearby locations.
+- The new listings are candidates from public directories and should be checked against the actual premises before claiming exactness.
+- Some properties are in Vumba, Penhalonga or Odzi near Mutare; they are included as nearby Eastern Highlands options, not misrepresented as CBD businesses.
 
-Important:
-- Phone numbers were carried over from the preceding contact list supplied in this conversation. They are displayed without claiming that every number has been independently confirmed.
-- This is an outbound inDrive link, not an in-app ride booking/API integration.
-- This file was syntax-checked for basic HTML/JavaScript structure, but not tested on your live GitHub Pages site or Android device.
+PUBLISH
+1. Open https://github.com/mutareeats-hub/mutare-eats
+2. Replace the repository-root index.html with this index.html.
+3. Keep manifest.webmanifest, sw.js and icon.svg.
+4. Commit the change and refresh the live app.
+
+This file has not been deployed to GitHub. Test the live map and report any specific pin that still needs correction.
