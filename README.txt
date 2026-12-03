@@ -1,17 +1,20 @@
-MUTARE EATS - COMPLETE REDESIGN TEST PACKAGE
+MUTARE EATS — COMPLETE REBUILT PROJECT
 
-Contents:
-- index.html: mobile-first map redesign with a bottom pop-up drawer and researched Mutare outlet directory.
+Files:
+- index.html: responsive Leaflet map, directory, search, category filters, bottom drawer, directions, order/call/WhatsApp, menu/photo search links.
+- manifest.webmanifest and icon.svg: installable PWA metadata and icon.
+- sw.js: caches the app shell for repeat visits.
 
-INSTALLATION:
-1. Open your GitHub repository: https://github.com/mutareeats-hub/mutare-eats
-2. Open index.html, choose Edit (pencil), replace its contents with this index.html, and commit the change.
-3. GitHub Pages will publish the updated site.
+Upload all files in this folder to the ROOT of the GitHub repository (main branch), replacing the corresponding files. Keep any existing PNG icons in your repository; this package does not delete them.
 
-IMPORTANT DATA NOTES:
-- The directory combines researched public listings with live OpenStreetMap results.
-- Exact map pins are shown only for records that have coordinates from OpenStreetMap.
-- Researched businesses without a verified pin remain searchable and have address-based Google Maps directions; no guessed coordinates are used.
-- Some business details may change. Confirm phone numbers, addresses and operating status with the business.
-- "Murambi Gardens" was not added as a separate entry because the exact business identity was unclear; 4th Garden Cafe is included at 2 Strathodia Avenue.
-- Internet access is required for map tiles, Leaflet and OpenStreetMap data.
+Important data notes:
+- The directory combines the Mutare outlet names and locations supplied in the conversation.
+- Seven Sisters Chief Burger is marked CLOSED; ordering actions are disabled.
+- Other directory entries default to STATUS UNCONFIRMED unless an OpenStreetMap record explicitly reports a lifecycle/operating status.
+- Some entries have no verified GPS coordinates. The app attempts Photon address lookup at runtime; a location that cannot be resolved will still appear in the directory but not as a map pin until coordinates are confirmed.
+- OpenStreetMap/Overpass is not a complete source for all businesses in Mutare. It cannot guarantee every Google Maps listing is included.
+- Menu and photo buttons open live Google search results; they are not a verified in-app menu/photo database.
+- Ordering uses available business phone/WhatsApp details. Do not assume every outlet accepts online orders. WhatsApp order text: “Directed from Mutare Eats, I would like to order.”
+- Chicken Inn dial-a-delivery: 08677323323. Chicken Inn WhatsApp: +263 731 200 892. Credo's WhatsApp: +263 772 548 012. Confirm numbers before relying on them.
+- The map uses OpenStreetMap tiles and Leaflet CDN, so internet is needed for map tiles and live discovery. The service worker caches the app shell, not the entire map or outlet data.
+- This package is a rebuilt replacement project based on the requirements and context available in the conversation. It is not a byte-for-byte update of the previous repository because the GitHub connection was not available.

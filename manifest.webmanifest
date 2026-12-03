@@ -1,23 +1,18 @@
 {
   "name": "Mutare Eats",
   "short_name": "Mutare Eats",
-  "description": "Discover food businesses around Mutare, Zimbabwe.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#102a43",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "description": "Discover food outlets and places in Mutare, Zimbabwe.",
   "icons": [
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
