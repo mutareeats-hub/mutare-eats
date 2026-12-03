@@ -17,7 +17,7 @@ header{height:66px;display:flex;align-items:center;gap:12px;padding:0 16px;backg
 .leaflet-container{font:inherit}.leaflet-control-zoom a{background:#172235!important;color:white!important;border-color:#43516a!important}
 .searchbar{position:absolute;top:78px;left:12px;right:12px;z-index:450;display:flex;gap:8px;max-width:680px;margin:auto}
 .searchbar input{min-width:0;flex:1;border:1px solid #ffffff28;background:#101827ed;color:white;border-radius:15px;padding:14px 16px;outline:none;box-shadow:0 8px 25px #0004;font-size:14px}
-.searchbar button,.action{border:0;border-radius:13px;padding:0 15px;background:var(--gold);color:#172235;font-weight:800}
+.searchbar button,.action{border:0;border-radius:13px;padding:0 15px;background:var(--gold);color:#172235;font-weight:800;cursor:pointer}.searchbar input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffc24735,0 8px 25px #0004}.searchbar button:active{transform:scale(.97)}
 .chips{position:absolute;z-index:450;top:136px;left:12px;right:12px;display:flex;gap:7px;overflow:auto;padding:3px 0 9px;scrollbar-width:none}
 .chip{white-space:nowrap;border:1px solid #ffffff35;background:#101827e8;color:#eef3fa;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:750}
 .chip.active{background:var(--gold);color:#172235;border-color:var(--gold)}
@@ -35,7 +35,7 @@ header{height:66px;display:flex;align-items:center;gap:12px;padding:0 16px;backg
 .outlet-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:23px;background:#ffffff12}
 .outlet h3{font-size:13px;margin:0 0 4px}.outlet p{font-size:11px;color:#aebbd0;margin:0 0 7px;line-height:1.35}
 .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tag{font-size:9px;padding:4px 7px;border-radius:99px;background:#ffffff12;color:#dbe5f2;font-weight:800}.tag.closed{background:#653737;color:#ffdada}.tag.open{background:#174b3c;color:#b8ffe0}.tag.unknown{background:#514222;color:#ffe5a6}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.actions a,.actions button{border:1px solid #ffffff20;border-radius:9px;padding:7px 9px;color:#f5f8fc;text-decoration:none;font-size:10px;font-weight:750;background:#26364d}.actions .order{background:#ffc247;color:#182235;border:0}.actions .disabled{opacity:.35;pointer-events:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.actions a,.actions button{border:1px solid #ffffff20;border-radius:9px;padding:7px 9px;color:#f5f8fc;text-decoration:none;font-size:10px;font-weight:750;background:#26364d}.actions .order{background:#ffc247;color:#182235;border:0}.actions .call{background:#174b3c;border-color:#27765e}.actions .whatsapp{background:#126b45;border-color:#23875d}.actions .disabled{opacity:.55;pointer-events:none;cursor:not-allowed}
 .notice{font-size:10px;color:#9eacc0;padding:0 16px 8px;line-height:1.4}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172235;color:white}.leaflet-popup-content{margin:12px}.popup-title{font-weight:850;font-size:14px}.popup-sub{font-size:11px;color:#b6c2d3;margin:4px 0 9px}.popup-link{color:#ffd16b;font-weight:800;font-size:11px}
 .empty{padding:24px;text-align:center;color:#aebbd0;font-size:12px}
@@ -45,7 +45,7 @@ header{height:66px;display:flex;align-items:center;gap:12px;padding:0 16px;backg
 <body>
 <header><div class="brandmark">🍽️</div><div class="brand"><h1>Mutare Eats</h1><small>Explore • Eat • Enjoy</small></div><div class="header-right">MUTARE, ZIMBABWE<br><span id="liveStatus">Loading map…</span></div></header>
 <div id="map"></div>
-<div class="searchbar"><input id="search" type="search" placeholder="Search restaurants, shops, bars…"><button id="searchBtn">SEARCH</button></div>
+<div class="searchbar"><input id="search" type="search" autocomplete="off" placeholder="Search by outlet, address or category…" aria-label="Search Mutare food outlets"><button id="searchBtn" type="button">SEARCH</button></div>
 <div class="chips" id="chips"></div>
 <button class="locate" id="locate" title="Find my location">◎</button>
 <section class="bottom-drawer" id="drawer"><div class="grab" id="grab"></div><div class="drawer-head"><h2 id="drawerTitle">Food & places in Mutare</h2><span class="count" id="count">Preparing directory…</span></div><div class="notice">OPEN/CLOSED labels are shown only when supported by available records. Other listings are marked STATUS UNCONFIRMED. Some map positions are approximate and need local verification.</div><div class="outlet-list" id="outlets"></div></section>
@@ -63,7 +63,7 @@ const categories={
  bar:{label:"Bars & clubs",emoji:"🍹",color:"#b83280"}
 };
 const data=[
-["Nando's","restaurant","Mutare"],["Chicken Inn CBD","takeaway","Mutare CBD",null,"08677323323","+263731200892"],
+["Nando's","restaurant","46? CBD Mutare"],["Chicken Inn CBD","takeaway","Mutare CBD",null,"08677323323","+263731200892"],
 ["Chicken Inn Aerodrome","takeaway","Aerodrome Road, Mutare",null,"08677323323","+263731200892"],
 ["Chicken Inn Sakubva","takeaway","Sakubva, Mutare",null,"08677323323","+263731200892"],
 ["Credo's","restaurant","Mutare",null,null,"+263772548012"],
@@ -112,18 +112,37 @@ const markers=new Map();let activeCategory='all',currentItems=[...data],geocodeQ
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statusText(o){return o.status==='closed'?'CLOSED':o.status==='open'?'OPEN':'STATUS UNCONFIRMED'}
 function mapsUrl(o){return o.coords?`https://www.google.com/maps/dir/?api=1&destination=${o.coords[0]},${o.coords[1]}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.name+' '+o.address+' Mutare Zimbabwe')}`}
-function whatsappUrl(o){let n=(o.whatsapp||o.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='263'+n.slice(1);return n?`https://wa.me/${n}?text=${encodeURIComponent("Directed from Mutare Eats, I would like to order.")}`:''}
+function whatsappUrl(o){let n=(o.whatsapp||'').replace(/\D/g,'');if(n.startsWith('0'))n='263'+n.slice(1);return n?`https://wa.me/${n}?text=${encodeURIComponent("Directed from Mutare Eats, I would like to order.")}`:''}
 function iconFor(o){return categories[o.category]||categories.restaurant}
 function markerIcon(o){const c=iconFor(o);return L.divIcon({className:'',html:`<div class="map-pin ${o.status==='closed'?'closed':''}" style="--pin:${c.color}"><div class="bubble"><span class="emoji">${c.emoji}</span></div></div>`,iconSize:[42,48],iconAnchor:[20,42],popupAnchor:[0,-40]})}
 function popup(o){return `<div class="popup-title">${esc(o.name)}</div><div class="popup-sub">${esc(o.address)} · ${statusText(o)}</div><a class="popup-link" href="${mapsUrl(o)}" target="_blank" rel="noopener">Directions ↗</a>`}
 function addMarker(o){if(!o.coords||markers.has(o.id))return;let m=L.marker(o.coords,{icon:markerIcon(o)}).addTo(map).bindPopup(popup(o));markers.set(o.id,m)}
 data.forEach(addMarker);
 function renderChips(){document.getElementById('chips').innerHTML=Object.entries(categories).map(([k,v])=>`<button class="chip ${k===activeCategory?'active':''}" data-cat="${k}">${v.emoji} ${v.label}</button>`).join('');document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderChips();renderList();});}
-function actions(o){if(o.status==='closed')return `<a href="${mapsUrl(o)}" target="_blank" rel="noopener">DIRECTIONS</a>`;let wa=whatsappUrl(o);return `<a class="order" href="${wa||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.name+' Mutare')}" target="_blank" rel="noopener">ORDER</a><a href="${mapsUrl(o)}" target="_blank" rel="noopener">DIRECTIONS</a>${o.phone?`<a href="tel:${o.phone}">CALL</a>`:''}${wa?`<a href="${wa}" target="_blank" rel="noopener">WHATSAPP</a>`:''}<a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(o.name+' Mutare')}" target="_blank" rel="noopener">PHOTOS</a><a href="https://www.google.com/search?q=${encodeURIComponent(o.name+' Mutare menu')}" target="_blank" rel="noopener">MENU</a>`}
-function renderList(){let q=document.getElementById('search').value.trim().toLowerCase();let items=currentItems.filter(o=>(activeCategory==='all'||o.category===activeCategory)&&(!q||(o.name+' '+o.address).toLowerCase().includes(q)));document.getElementById('count').textContent=items.length+' listings';document.getElementById('drawerTitle').textContent=activeCategory==='all'?'Food & places in Mutare':categories[activeCategory].label;document.getElementById('outlets').innerHTML=items.length?items.map(o=>`<article class="outlet"><div class="outlet-icon">${iconFor(o).emoji}</div><div><h3>${esc(o.name)}</h3><p>${esc(o.address||'Mutare, Zimbabwe')}</p><div class="meta"><span class="tag">${categories[o.category].label}</span><span class="tag ${o.status}">${statusText(o)}</span>${o.coords?'<span class="tag">PIN ON MAP</span>':'<span class="tag">LOCATION NEEDS PIN CHECK</span>'}</div><div class="actions">${actions(o)}</div></div></article>`).join(''):'<div class="empty">No matching outlets. Try another search or category.</div>';document.getElementById('liveStatus').textContent=markers.size+' map pins';}
+function actions(o){
+ if(o.status==='closed')return `<span class="tag closed">ORDERING UNAVAILABLE — CLOSED</span><a href="${mapsUrl(o)}" target="_blank" rel="noopener">DIRECTIONS</a>`;
+ const wa=whatsappUrl(o), phone=(o.phone||'').trim();
+ const order=wa?`<a class="order" href="${wa}" target="_blank" rel="noopener">🛍️ ORDER ON WHATSAPP</a>`:phone?`<a class="order" href="tel:${esc(phone)}">🛍️ ORDER / CALL</a>`:`<span class="tag">ORDER CONTACT NOT AVAILABLE</span>`;
+ return `${order}${phone?`<a class="call" href="tel:${esc(phone)}">📞 CALL</a>`:''}${wa?`<a class="whatsapp" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<a href="${mapsUrl(o)}" target="_blank" rel="noopener">DIRECTIONS</a><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(o.name+' Mutare')}" target="_blank" rel="noopener">PHOTOS</a><a href="https://www.google.com/search?q=${encodeURIComponent(o.name+' Mutare menu')}" target="_blank" rel="noopener">MENU</a>`;
+}
+function renderList(){
+ const q=document.getElementById('search').value.trim().toLocaleLowerCase();
+ const terms=q.split(/\s+/).filter(Boolean);
+ const items=currentItems.filter(o=>{
+  const category=categories[o.category]?.label||o.category;
+  const haystack=(o.name+' '+o.address+' '+category+' '+statusText(o)).toLocaleLowerCase();
+  return (activeCategory==='all'||o.category===activeCategory)&&terms.every(term=>haystack.includes(term));
+ });
+ const visibleIds=new Set(items.map(o=>o.id));
+ markers.forEach((marker,id)=>{if(visibleIds.has(id)){if(!map.hasLayer(marker))marker.addTo(map);}else if(map.hasLayer(marker)){map.removeLayer(marker);}});
+ document.getElementById('count').textContent=items.length+' matching listings';
+ document.getElementById('drawerTitle').textContent=q?'Search results':(activeCategory==='all'?'Food & places in Mutare':categories[activeCategory].label);
+ document.getElementById('outlets').innerHTML=items.length?items.map(o=>`<article class="outlet"><div class="outlet-icon">${iconFor(o).emoji}</div><div><h3>${esc(o.name)}</h3><p>${esc(o.address||'Mutare, Zimbabwe')}</p><div class="meta"><span class="tag">${categories[o.category].label}</span><span class="tag ${o.status}">${statusText(o)}</span>${o.coords?'<span class="tag">PIN ON MAP</span>':'<span class="tag">LOCATION NEEDS PIN CHECK</span>'}</div><div class="actions">${actions(o)}</div></div></article>`).join(''):'<div class="empty">No matching outlets. Check the spelling or try a different outlet name, address or category.</div>';
+ document.getElementById('liveStatus').textContent=markers.size+' map pins';
+}
 function merge(o){let key=o.name.toLowerCase().replace(/[^a-z0-9]/g,'');let found=currentItems.find(x=>x.name.toLowerCase().replace(/[^a-z0-9]/g,'')===key);if(found){if(!found.coords&&o.coords)found.coords=o.coords;if(found.status==='unconfirmed'&&o.status!=='unconfirmed')found.status=o.status;addMarker(found);return;}currentItems.push(o);addMarker(o);}
 renderChips();renderList();
-document.getElementById('searchBtn').onclick=renderList;document.getElementById('search').addEventListener('input',renderList);
+const searchInput=document.getElementById('search');const runSearch=()=>{renderList();if(searchInput.value.trim())document.getElementById('drawer').classList.add('expanded');};document.getElementById('searchBtn').addEventListener('click',runSearch);searchInput.addEventListener('input',renderList);searchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSearch();}});
 document.getElementById('grab').onclick=()=>document.getElementById('drawer').classList.toggle('expanded');
 document.getElementById('locate').onclick=()=>{if(!navigator.geolocation){alert('Location is not available on this device.');return;}navigator.geolocation.getCurrentPosition(p=>{let c=[p.coords.latitude,p.coords.longitude];map.setView(c,16);L.circleMarker(c,{radius:8,color:'#fff',fillColor:'#1689ff',fillOpacity:1}).addTo(map).bindPopup('You are here').openPopup();},()=>alert('Please allow location access in your browser.'),{enableHighAccuracy:true,timeout:10000});};
 // Discover additional mapped food-related places in Mutare. OSM coverage is not exhaustive.
