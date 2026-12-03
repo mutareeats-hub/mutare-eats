@@ -225,4 +225,14 @@ try{let r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',b
 loadOSM();
 </script>
 <script>if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
+ <!-- Mutare Eats Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  window.MUTARE_SUPABASE = window.supabase.createClient(
+    "https://qoaftbphkejrilkwjtqa.supabase.co",
+    "sb_publishable_HptelTCZ8pF5G_JpzlyKtow_P3gO8N16"
+  );
+
+  console.log("Mutare Eats backend connection initialized.");
+</script>
 </body></html>
