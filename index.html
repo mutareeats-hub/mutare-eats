@@ -228,46 +228,75 @@ loadOSM();
   <!-- Mutare Eats activity tracking backend -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    (function () {
+    (() => {
       const SUPABASE_URL = "https://qoaftbphkejrilkwjtqa.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_HptelTCZ8pF5G_JpzJyKtow_P3gO8N16";
-      if (!window.supabase || !window.supabase.createClient) {
-        console.error("Mutare Eats: Supabase client library did not load.");
+
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        console.error("Mutare Eats tracking: Supabase library failed to load.");
         return;
       }
+
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       window.MUTARE_SUPABASE = client;
 
-      // Record a button press, not a confirmed completed call/order.
-      document.addEventListener("click", async function (event) {
-        const link = event.target.closest(".actions a.order, .actions a.whatsapp, .actions a.call");
+      function getSessionId() {
+        try {
+          let id = sessionStorage.getItem("mutare_eats_session_id");
+          if (!id) {
+            id = (window.crypto && typeof crypto.randomUUID === "function")
+              ? crypto.randomUUID()
+              : "me-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+            sessionStorage.setItem("mutare_eats_session_id", id);
+          }
+          return id;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      // Capture clicks on dynamically-rendered outlet buttons as well as current buttons.
+      document.addEventListener("click", async (event) => {
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const link = target?.closest(".actions a.order, .actions a.whatsapp, .actions a.call");
         if (!link) return;
-        const outletCard = link.closest(".outlet");
-        const outletName = outletCard && outletCard.querySelector("h3")
-          ? outletCard.querySelector("h3").textContent.trim() : "Unknown outlet";
+
+        const card = link.closest(".outlet");
+        const heading = card?.querySelector("h3");
+        const outletName = heading?.textContent?.trim() || "Unknown outlet";
         const actionType = link.classList.contains("order") ? "order"
           : link.classList.contains("whatsapp") ? "whatsapp" : "call";
         const destination = link.href;
         const opensNewTab = link.target === "_blank";
-        event.preventDefault();
 
-        // Open a blank tab synchronously so browser popup blockers do not block WhatsApp.
+        event.preventDefault();
+        event.stopPropagation();
+
+        // Open WhatsApp's tab during the user gesture to avoid popup blocking.
         const newTab = opensNewTab ? window.open("about:blank", "_blank") : null;
         try {
           const { error } = await client.from("activity").insert({
             restaurant_name: outletName,
             action_type: actionType,
-            session_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null
+            session_id: getSessionId()
           });
-          if (error) console.warn("Mutare Eats activity was not recorded:", error.message);
-        } catch (err) {
-          console.warn("Mutare Eats activity could not be recorded:", err);
+          if (error) throw error;
+        } catch (error) {
+          console.error("Mutare Eats activity insert failed:", error);
+          if (newTab && !newTab.closed) newTab.close();
+          alert("Mutare Eats could not record this button press. Supabase says: " + (error?.message || "Unknown error"));
+          // Still let the customer continue to the outlet.
+          if (opensNewTab) window.open(destination, "_blank", "noopener");
+          else window.location.href = destination;
+          return;
         }
+
         if (newTab && !newTab.closed) newTab.location.href = destination;
         else if (opensNewTab) window.open(destination, "_blank", "noopener");
         else window.location.href = destination;
-      });
-      console.log("Mutare Eats activity tracking initialized.");
+      }, true);
+
+      console.info("Mutare Eats activity tracking is ready.");
     })();
   </script>
 </body></html>
