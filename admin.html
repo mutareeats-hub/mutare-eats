@@ -42,6 +42,18 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;
 <div class="stat">Completed<br><strong id="completed">0</strong></div>
 </div>
 <p id="message"></p>
+<hr style="border:0;border-top:1px solid #2a3a50;margin:22px 0">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+ <div><h2>Customer activity</h2><span class="muted">Order, WhatsApp and Call button presses</span></div>
+ <button id="refreshActivity" class="secondary" type="button">Refresh activity</button>
+</div>
+<p class="muted">This records a button press only; it does not confirm that a call or order was completed.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+ <div style="min-width:180px;flex:1"><label for="activityOutlet">Filter by outlet</label><input id="activityOutlet" placeholder="Type outlet name"></div>
+ <div style="min-width:160px;flex:1"><label for="activityType">Filter by action</label><select id="activityType" style="width:100%;background:#0b1220;color:#fff;margin:6px 0 12px;padding:11px;border:1px solid #40516b;border-radius:8px"><option value="">All actions</option><option value="order">Order</option><option value="whatsapp">WhatsApp</option><option value="call">Call</option></select></div>
+</div>
+<p id="activityMessage" class="muted"></p>
+<div class="wrap"><table><thead><tr><th>Date &amp; time</th><th>Outlet</th><th>Action</th></tr></thead><tbody id="activityRows"></tbody></table></div>
 <div class="wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Outlet</th><th>Order details</th><th>Status</th></tr></thead><tbody id="orders"></tbody></table></div>
 </section>
 </main>
@@ -64,8 +76,34 @@ async function loadOrders(){
   $("completed").textContent=data.filter(x=>(x.status||"").toLowerCase()==="completed").length;
   $("orders").innerHTML=data.map(o=>`<tr><td>${new Date(o.created_at).toLocaleString()}</td><td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></td><td>${esc(o.outlet_name)}</td><td>${esc(o.order_details)}</td><td><span class="status">${esc(o.status)}</span></td></tr>`).join("");
   $("message").textContent=data.length?"":"No orders have been submitted yet.";
+  await loadActivity();
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function loadActivity(){
+  $("activityMessage").textContent="Loading activity…";
+  const {data,error}=await client.from("activity")
+    .select("id,restaurant_name,action_type,created_at")
+    .order("created_at",{ascending:false}).limit(500);
+  if(error){
+    $("activityMessage").textContent="Could not load activity: "+error.message+
+      " — Check that setup_activity.sql has been run and your admin account is authorised.";
+    $("activityRows").innerHTML="";
+    return;
+  }
+  window.mutareActivityRows=data||[];
+  renderActivity();
+}
+function renderActivity(){
+  const outletFilter=$("activityOutlet").value.trim().toLowerCase();
+  const typeFilter=$("activityType").value;
+  const rows=(window.mutareActivityRows||[]).filter(x=>
+    (!outletFilter||(x.restaurant_name||"").toLowerCase().includes(outletFilter)) &&
+    (!typeFilter||x.action_type===typeFilter));
+  $("activityRows").innerHTML=rows.map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${esc(x.restaurant_name)}</td><td><span class="status">${esc(x.action_type)}</span></td></tr>`).join("");
+  $("activityMessage").textContent=rows.length?`${rows.length} activity records shown.`:"No matching activity records.";
+}
+
 $("login").onclick=async()=>{
  $("loginMsg").textContent="Signing in…";
  const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
@@ -81,6 +119,9 @@ $("forgot").onclick=async()=>{
  $("loginMsg").textContent=error?("Could not send reset email: "+error.message):"Password reset email sent. Open it on this device, then set your new password on the reset page.";
 };
 $("refresh").onclick=loadOrders;
+$("refreshActivity").onclick=loadActivity;
+$("activityOutlet").addEventListener("input",renderActivity);
+$("activityType").addEventListener("change",renderActivity);
 $("logout").onclick=async()=>{await client.auth.signOut();$("dash").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("password").value="";};
 client.auth.getSession().then(async({data})=>{if(data.session){showDash(data.session.user);await loadOrders();}});
 </script>

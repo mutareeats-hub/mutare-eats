@@ -61,7 +61,6 @@ const raw=[
 ["Credo's","restaurant","Mutare CBD",null,null,"+263772548012"],
 ["Mimach Restaurant","restaurant","66/68 Second Street, Mutare",null,"+263771990994","+263771990994"],
 ["Soul Food","restaurant","Mutare CBD",[-18.9770477,32.6680145],"+263784822955","+263784822955"],
-["Hungry Bear Restaurant","restaurant","Josiah Tongogara Road, Mutare",[-18.9725175,32.6809181]],
 ["Davidos Grill","restaurant","Mutare",[-18.9709543,32.6747673],"0784786670","0784786670"],
 ["Eastern Diner","restaurant","Mutare CBD",[-18.9753341,32.6677571]],
 ["The Dock Restaurant","restaurant","149 Third Street, Mutare",null,"0773233609","0773233609"],
@@ -74,7 +73,7 @@ const raw=[
 ["Bistro Grill n Wash","restaurant","71 First Street, Mutare"],
 ["The Meat Shop","butchery","74 Second Street, Mutare"],
 ["Fourth Street Cafe","cafe","100 Fourth Street, Mutare",null,"0772326408","0772326408"],
-["Café Alana","cafe","10 Taylor Avenue, Mutare"],
+["Café Alana","cafe","Morningside, Mutare"],
 ["Café Retreat","cafe","8B Gukurahundi Avenue, Mutare"],
 ["4th Garden Cafe","cafe","2 Strathodia Avenue, Mutare"],
 ["WestWood Café","cafe","16 Jeffreys, Morningside, Mutare"],
@@ -118,7 +117,7 @@ const raw=[
 ["Amber Hotel Restaurant","restaurant","Corner Aerodrome Road and Third Street, Mutare"],
 ["Departure Lounge","restaurant","5 Hosgood Avenue, Mutare"],
 ["Pizza Pavilion n Grill","restaurant","5 Hosgood Avenue, Mutare"],
-["Fatso Food","takeaway","73 Second Street, Mutare",null,"0202062089"],
+["Fatso Food","takeaway","73 Second Street, Mutare",null,"0202062089",null,"closed"],
 ["Rustic","restaurant","Mutare; plus code 2MF9+MMR"],
 ["La Rochelle Country House & Spa","hotel","La Rochelle Estate, Penhalonga, near Mutare"],
 ["City Lodge","hotel","18 Jameson Street, Mutare; plus code 2M96+F9"],
@@ -225,14 +224,50 @@ try{let r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',b
 loadOSM();
 </script>
 <script>if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
- <!-- Mutare Eats Supabase connection -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-s@2"></script>
-<script>
-  window.MUTARE_SUPABASE = window.supabase.createClient(
-    "https://qoaftbphkejrilkwjtqa.supabase.co",
-    "sb_publishable_HptelTCZ8pF5G_JpzlyKtow_P3gO8N16"
-  );
 
-  console.log("Mutare Eats backend connection initialized.");
-</script>
+  <!-- Mutare Eats activity tracking backend -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://qoaftbphkejrilkwjtqa.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_HptelTCZ8pF5G_JpzJyKtow_P3gO8N16";
+      if (!window.supabase || !window.supabase.createClient) {
+        console.error("Mutare Eats: Supabase client library did not load.");
+        return;
+      }
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      window.MUTARE_SUPABASE = client;
+
+      // Record a button press, not a confirmed completed call/order.
+      document.addEventListener("click", async function (event) {
+        const link = event.target.closest(".actions a.order, .actions a.whatsapp, .actions a.call");
+        if (!link) return;
+        const outletCard = link.closest(".outlet");
+        const outletName = outletCard && outletCard.querySelector("h3")
+          ? outletCard.querySelector("h3").textContent.trim() : "Unknown outlet";
+        const actionType = link.classList.contains("order") ? "order"
+          : link.classList.contains("whatsapp") ? "whatsapp" : "call";
+        const destination = link.href;
+        const opensNewTab = link.target === "_blank";
+        event.preventDefault();
+
+        // Open a blank tab synchronously so browser popup blockers do not block WhatsApp.
+        const newTab = opensNewTab ? window.open("about:blank", "_blank") : null;
+        try {
+          const { error } = await client.from("activity").insert({
+            restaurant_name: outletName,
+            action_type: actionType,
+            session_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null
+          });
+          if (error) console.warn("Mutare Eats activity was not recorded:", error.message);
+        } catch (err) {
+          console.warn("Mutare Eats activity could not be recorded:", err);
+        }
+        if (newTab && !newTab.closed) newTab.location.href = destination;
+        else if (opensNewTab) window.open(destination, "_blank", "noopener");
+        else window.location.href = destination;
+      });
+      console.log("Mutare Eats activity tracking initialized.");
+    })();
+  </script>
 </body></html>
